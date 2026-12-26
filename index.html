@@ -346,6 +346,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 (async () => {
+  // Always use the secure address; the login and the data lock need it.
+  if (location.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(location.hostname)) { location.replace('https://' + location.host + location.pathname); return; }
   // Login and data live in Supabase (project "AHBA Operations"). Only the console's super user gets in.
   const SB_URL = 'https://avjzkfxgzeyxtihkofed.supabase.co';
   const SB_KEY = 'sb_publishable_2JM51zp2r5GUICznc6Nz4Q_B4UFS1da';   // public key; data is protected by the database rules
