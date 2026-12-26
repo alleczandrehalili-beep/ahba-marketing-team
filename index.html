@@ -256,6 +256,18 @@
   .mk-meter-track { height: 10px; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
   .mk-meter-fill { height: 100%; border-radius: 999px; }
 
+  /* Approved posts: the final picture or video, to look at again. */
+  .mk-finals { display: flex; flex-direction: column; gap: 14px; }
+  .mk-final { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; border: 1px solid var(--color-border-line); border-radius: 14px; background: var(--color-panel); padding: 14px; }
+  .mk-final-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mk-media { position: relative; width: 100%; max-width: 300px; justify-self: center; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #0b1220; }
+  .mk-media-tall { aspect-ratio: 9 / 16; }
+  .mk-media img, .mk-media video { width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; display: block; }
+  .mk-media video { object-fit: contain; background: #000; }
+  .mk-play { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; padding: 8px 18px; min-height: 44px; box-shadow: 0 6px 18px rgba(4, 12, 32, .45); }
+  .mk-play:disabled { opacity: .85; cursor: progress; }
+  .mk-play-err { position: absolute; left: 10px; right: 10px; top: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(11, 18, 32, .88); color: #fff; }
+
   /* The reply box of one item, and what was already written about it. */
   .mk-reply { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
   .mk-note { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-left: 3px solid var(--mk-blue); border-radius: 0 10px 10px 0; background: var(--mk-tint); font-size: 13.5px; }
@@ -275,6 +287,8 @@
   .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
 
   @container (min-width: 700px) {
+    .mk-final { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; padding: 16px; }
+    .mk-media { max-width: none; }
     .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mk-wide { grid-column: 1 / -1; }
     .mk-stage { padding: 30px 26px 22px; }
@@ -400,8 +414,14 @@
   <section class="mk-panel" id="tab-posts" role="tabpanel" aria-labelledby="t-posts" hidden>
     <header class="mk-head">
       <h1 class="mk-title">Posts</h1>
-      <p class="mk-lede">Ang nasa Buffer ngayon, at ang mga post na hindi pa lumalabas.</p>
+      <p class="mk-lede">Ang approved na posts at ang final na itsura nila, ang nasa Buffer ngayon, at ang mga post na ginagawa pa.</p>
     </header>
+    <section class="mk-card">
+      <h2 class="mk-h">Approved na posts</h2>
+      <p class="mk-src">Mga post na may yes mo na para i-post, kasama ang final na picture o video. Pindutin ang play para mapanood ulit.</p>
+      <p class="mk-src" id="finals-empty" hidden>Wala pang post na may yes mo para i-post.</p>
+      <div class="mk-finals" data-draw="finals" data-source="pending_posts"></div>
+    </section>
     <section class="mk-card">
       <h2 class="mk-h">Nasa Buffer ngayon</h2>
       <p class="mk-src">Buffer, kuha ng team; hindi live. Drafts at naka-schedule na post ng team. Hindi kita rito ang naka-schedule sa Meta.</p>
@@ -416,7 +436,7 @@
     </section>
     <section class="mk-card">
       <h2 class="mk-h">Pending posts at itsura nila</h2>
-      <p class="mk-src">Mga post na hindi pa lumalabas. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
+      <p class="mk-src">Mga post na ginagawa pa at wala pang yes mo para i-post. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
       <div class="mk-posts" data-draw="posts" data-source="pending_posts decisions"></div>
     </section>
   </section>
@@ -567,17 +587,17 @@
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const buf = new Uint8Array(await (await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'})).arrayBuffer());
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, key, buf.slice(12));
-    return JSON.parse(new TextDecoder().decode(plain));
+    return {data: JSON.parse(new TextDecoder().decode(plain)), key};
   };
 
   let started = false;
   const enter = async () => {
     const {data: ok, error} = await sb.rpc('is_super');
     if (error || ok !== true) { await sb.auth.signOut(); show(true); $('st-err').textContent = 'This account has no access.'; return; }
-    let data;
-    try { data = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Could not load the data. Try again.'; return; }
+    let got;
+    try { got = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Could not load the data. Try again.'; return; }
     show(false);
-    if (!started) { started = true; window.startDashboard(sb, data); }
+    if (!started) { started = true; window.startDashboard(sb, got.data, got.key); }
   };
 
   $('st-form').addEventListener('submit', async (ev) => {
@@ -606,7 +626,7 @@
 </script>
 <script>
 // Everything below draws the dashboard once the owner is in.
-window.startDashboard = (sb, DATA) => {
+window.startDashboard = (sb, DATA, KEY) => {
   // ---- a small stand-in for the data layer the page was first written for ----
   const store = new Map(Object.entries(DATA).map(([k, v]) => [k, (v.rows || [])]));
   const draws = new Map(), calcs = [];
@@ -619,6 +639,15 @@ window.startDashboard = (sb, DATA) => {
     draw: (name, fn) => { if (fn) draws.set(name, fn); else run(name); },
     calc: (id, def) => { if (!store.has(id)) calcs.push({id, inputs: def.inputs, fn: def.fn}); },
     loader: () => {}, setParams: () => {},
+    // A post's video sits in this folder (media/) locked the same way as the data. This opens one for the logged-in owner
+    // and gives back an address that only this page can play.
+    media: async (path, type) => {
+      const res = await fetch(path);
+      if (!res.ok) throw new Error('no file');
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.subarray(0, 12)}, KEY, buf.subarray(12));
+      return URL.createObjectURL(new Blob([plain], {type}));
+    },
   };
   const INFO = (store.get('info') || [{}])[0];
   const loadSaved = async () => {
@@ -920,7 +949,7 @@ window.startDashboard = (sb, DATA) => {
       send.disabled = true;
       typed.delete(id);
       const saved = await sendNote(id, title, text);
-      if (saved) { field.value = ''; dash.draw('waiting-list'); dash.draw('first-items'); dash.draw('agent-items'); dash.draw('posts'); }
+      if (saved) { field.value = ''; dash.draw('waiting-list'); dash.draw('first-items'); dash.draw('agent-items'); dash.draw('posts'); dash.draw('finals'); }
       else typed.set(id, field.value);
       send.disabled = false;
       err.hidden = saved;
@@ -1239,12 +1268,71 @@ window.startDashboard = (sb, DATA) => {
     }
     return null;
   };
+  // --- Approved posts: the final picture or video, to look at again ---
+  const isFinal = (p) => !!p.approved;   // the day the owner said the post may go out
+  const players = new Map();             // a video that was opened is kept, so a redraw of the page does not stop it
+  const mediaOf = (p) => {
+    const box = el('div', 'mk-media' + (p.video ? ' mk-media-tall' : ''));
+    box.dataset.post = p.id;
+    if (players.has(p.id)) { box.append(players.get(p.id)); return box; }
+    const pic = pictureOf(p);
+    if (pic) { pic.className = ''; box.append(pic); }
+    if (!p.video || !dash.media) return pic ? box : null;
+    const play = el('button', 'mk-btn mk-play', 'I-play ang video');
+    play.type = 'button';
+    const err = el('p', 'mk-err mk-play-err', 'Hindi na-load ang video. Subukan ulit.');
+    err.hidden = true;
+    play.addEventListener('click', async () => {
+      play.disabled = true;
+      play.textContent = 'Nilo-load ang video…';
+      err.hidden = true;
+      try {
+        const video = el('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.setAttribute('aria-label', 'Final na video ng ' + p.title);
+        video.src = await dash.media(p.video, 'video/mp4');
+        players.set(p.id, video);
+        // The page may have been drawn again while the file was loading: put the video in the box that is on the page now.
+        const now = [...document.querySelectorAll('.mk-media')].find((n) => n.dataset.post === p.id) || box;
+        now.replaceChildren(video);
+        video.play().catch(() => {});
+      } catch (e) { play.disabled = false; play.textContent = 'I-play ang video'; err.hidden = false; }
+    });
+    box.append(play, err);
+    return box;
+  };
+  dash.draw('finals', (box) => {
+    const s = stateOf(box, ['pending_posts']);
+    if (s !== 'ok') return notReady(box, s, 'approved na posts');
+    const notes = notesMap();
+    const rows = dash.data('pending_posts').data.filter(isFinal).sort((a, b) => a.n - b.n);
+    document.querySelectorAll('#finals-empty').forEach((n) => { n.hidden = rows.length > 0; });
+    keepCursor(box, () => box.replaceChildren(...rows.map((p) => {
+      const card = el('article', 'mk-final');
+      const media = mediaOf(p);
+      const info = el('div', 'mk-final-info');
+      const tags = el('div', 'mk-post-tags');
+      tags.append(el('span', 'mk-chip mk-chip-date', showDay(p.date, shortDay)), el('span', 'mk-chip', p.format));
+      info.append(tags, el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', p.platforms), el('span', 'mk-meta mk-ok', 'Approved mo para i-post, ' + showDay(p.approved)), el('span', 'mk-post-stage', p.stage));
+      if (p.video_note) info.append(el('span', 'mk-meta', p.video_note));
+      const text = el('p', 'mk-post-cap', p.caption);
+      const more = el('button', 'mk-more', 'Buong caption');
+      more.type = 'button';
+      more.addEventListener('click', () => { more.textContent = text.classList.toggle('mk-open') ? 'Itago ang caption' : 'Buong caption'; });
+      info.append(text, more, replyBox(p.id, p.title, notes.get(p.id)));
+      if (media) card.append(media);
+      card.append(info);
+      return card;
+    })));
+  });
+
   dash.draw('posts', (box) => {
     const s = stateOf(box, ['pending_posts', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'pending posts');
     const answers = answersMap();
     const notes = notesMap();
-    const rows = dash.data('pending_posts').data.slice().sort((a, b) => a.n - b.n);
+    const rows = dash.data('pending_posts').data.filter((p) => !isFinal(p)).sort((a, b) => a.n - b.n);
     keepCursor(box, () => box.replaceChildren(...rows.map((p) => {
       const a = answers.get(p.id);
       const decided = decidedOf(a);
@@ -1428,6 +1516,12 @@ window.startDashboard = (sb, DATA) => {
     tags.append(...next.channels.map((c) => el('span', 'mk-chip', c)));
     info.append(el('p', 'mk-next-when', whenFmt(new Date(next.at))), el('h3', 'mk-item-title', next.text), tags);
     if (post && post.format) info.append(el('span', 'mk-meta', post.format));
+    if (post && post.video) {
+      const watch = el('button', 'mk-btn mk-link', 'Panoorin ang video');
+      watch.type = 'button';
+      watch.addEventListener('click', () => go('posts'));
+      info.append(watch);
+    }
     if (post && pictureOf(post)) wrap.append(pictureOf(post));
     wrap.append(info);
     box.replaceChildren(wrap);
