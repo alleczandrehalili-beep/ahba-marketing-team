@@ -195,6 +195,18 @@
   .mk-item-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
   .mk-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
   .mk-item details { grid-column: 1 / -1; }
+  .mk-story { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-bg); }
+  .mk-story-head { display: block; font-size: 13px; font-weight: 600; color: var(--mk-ink); }
+  .mk-story-line { font-size: 13.5px; margin-top: 4px; max-width: 72ch; }
+  .mk-story-shots { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+  .mk-shot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--color-border-line); font-size: 13px; }
+  .mk-shot-when { font-weight: 600; }
+  .mk-shot dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .mk-shot dt { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); margin-top: 4px; }
+  .mk-shot dd { margin: 0; overflow-wrap: anywhere; max-width: 72ch; }
+  .mk-story-note { font-size: 12.5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-border-line); max-width: 72ch; white-space: pre-line; }
+  .mk-story-fold > summary { cursor: pointer; color: var(--mk-ink); font-size: 12.5px; font-weight: 600; }
+  .mk-story-fold > .mk-story { margin-top: 8px; }
   .mk-item summary, .mk-member summary { cursor: pointer; color: var(--mk-ink); font-size: 13px; font-weight: 600; }
   .mk-detail { margin-top: 6px; font-size: 13px; max-width: 72ch; white-space: pre-line; }
   .mk-draft { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-anthropic-sans); font-size: 13px; margin: 8px 0 0; padding: 14px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; max-height: 24em; overflow-y: auto; }
@@ -287,6 +299,9 @@
   .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
 
   @container (min-width: 700px) {
+    .mk-item .mk-shot { grid-template-columns: 140px minmax(0, 1fr); }
+    .mk-item .mk-shot dl { grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; }
+    .mk-item .mk-shot dt { margin-top: 0; padding-top: 1px; }
     .mk-final { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; padding: 16px; }
     .mk-media { max-width: none; }
     .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -972,6 +987,31 @@ window.startDashboard = (sb, DATA, KEY) => {
     const again = [...box.querySelectorAll('textarea')].find((f) => f.dataset.reply === id);
     if (again) { again.focus(); again.setSelectionRange(at, at); }
   };
+  // The whole storyline of a reel: shown open on every item that asks about that post, so nothing is behind a click.
+  const storyOf = (id) => {
+    const got = dash.data('pending_posts');
+    const post = got && got.data ? got.data.find((x) => x.id === threadOf(id)) : null;
+    return post && post.story ? post.story : null;
+  };
+  const storyBox = (story) => {
+    const box = el('section', 'mk-story');
+    box.append(el('span', 'mk-story-head', 'Buong storyline ng reel'));
+    if (story.line) box.append(el('p', 'mk-story-line', story.line));
+    const list = el('ol', 'mk-story-shots');
+    (story.shots || []).forEach((s) => {
+      const shot = el('li', 'mk-shot');
+      const parts = el('dl');
+      [['Makikita', s.see], ['Text sa screen', s.text], ['Voice-over', s.vo]].forEach(([name, value]) => {
+        if (value) parts.append(el('dt', '', name), el('dd', '', value));
+      });
+      shot.append(el('span', 'mk-shot-when', 'Shot ' + s.n + ', ' + s.sec + ' seconds'), parts);
+      list.append(shot);
+    });
+    box.append(list);
+    if (story.note) box.append(el('p', 'mk-story-note', story.note));
+    return box;
+  };
+  const storyOpen = new Set();   // post cards whose storyline the owner opened, kept across redraws
   const sayDecided = (a, decided) => (decided === 'approve' ? 'Approved mo, ' + showStamp(a.at) : decided === 'reject' ? 'Rejected mo, ' + showStamp(a.at) : 'wala ka pang sagot');
 
   // One list of items with Approve / Reject, used for the whole list and for one agent.
@@ -992,7 +1032,10 @@ window.startDashboard = (sb, DATA, KEY) => {
       more.open = open.has(w.id);
       more.append(el('summary', '', w.draft ? 'Detalye at buong draft' : 'Detalye'), el('p', 'mk-detail', w.detail));
       if (w.draft) more.append(el('pre', 'mk-draft', w.draft));
-      item.append(left, buttons(w.id, w.title, decided), more, replyBox(w.id, w.title, notes.get(threadOf(w.id))));
+      item.append(left, buttons(w.id, w.title, decided));
+      const story = storyOf(w.id);
+      if (story) item.append(storyBox(story));
+      item.append(more, replyBox(w.id, w.title, notes.get(threadOf(w.id))));
       return item;
     });
     keepCursor(box, () => box.replaceChildren(...(items.length ? items : [el('p', 'mk-src', emptyText)])));
@@ -1355,7 +1398,15 @@ window.startDashboard = (sb, DATA, KEY) => {
       const more = el('button', 'mk-more', 'Buong caption');
       more.type = 'button';
       more.addEventListener('click', () => { more.textContent = text.classList.toggle('mk-open') ? 'Itago ang caption' : 'Buong caption'; });
-      body.append(text, more, el('span', 'mk-post-stage', p.stage), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))), buttons(p.id, p.title, decided), replyBox(p.id, p.title, notes.get(p.id)));
+      body.append(text, more);
+      if (p.story) {
+        const fold = el('details', 'mk-story-fold');
+        fold.open = storyOpen.has(p.id);
+        fold.addEventListener('toggle', () => { if (fold.open) storyOpen.add(p.id); else storyOpen.delete(p.id); });
+        fold.append(el('summary', '', 'Buong storyline'), storyBox(p.story));
+        body.append(fold);
+      }
+      body.append(el('span', 'mk-post-stage', p.stage), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))), buttons(p.id, p.title, decided), replyBox(p.id, p.title, notes.get(p.id)));
       card.append(body);
       return card;
     })));
