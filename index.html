@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI Marketing Team</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --color-fg: #1c1b19; --color-fg-muted: #6b6861; --color-bg: #faf9f6; --color-panel: #ffffff; --color-border-line: #e2dfd8;
+    --color-ok: #1a7f4b; --color-warn: #b26a00; --color-bad: #c0392b;
+    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-anthropic-serif: Georgia, "Times New Roman", serif;
+    --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 18px; --cds-font-size-title: 26px; --cds-font-weight-medium: 600;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-radius: 8px;
+    --cds-chart-muted: #b9b5ac; --cds-chart-grid: #ece9e2; --cds-chart-axis: #b9b5ac; --cds-text-secondary: #6b6861;
+    --cds-surface-popover: #ffffff; --cds-border: #e2dfd8; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.14); --cds-ease-out: ease-in-out;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-fg: #f2f0ea; --color-fg-muted: #a5a199; --color-bg: #121211; --color-panel: #1c1c1a; --color-border-line: #33322f;
+      --color-ok: #4cc38a; --color-warn: #e0a030; --color-bad: #ff8577;
+      --cds-chart-muted: #5c5a55; --cds-chart-grid: #2a2927; --cds-chart-axis: #5c5a55; --cds-text-secondary: #a5a199;
+      --cds-surface-popover: #262624; --cds-border: #3a3936; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+    }
+  }
+  html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
+  [hidden] { display: none !important; }
+  .dash-skeleton { opacity: .45; }
+  .st-page { max-width: 1400px; margin: 0 auto; padding: 20px 16px 60px; }
+  .st-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--color-fg-muted); font-size: 12px; }
+  .st-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  .st-box { width: 100%; max-width: 340px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .st-box h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 24px; margin: 0; }
+  .st-box p { margin: 0; color: var(--color-fg-muted); font-size: 12px; }
+  .st-box label { font-size: 12px; color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 4px; }
+  .st-in { font: inherit; font-size: 16px; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 10px 12px; }
+  .st-go { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px; padding: 11px 12px; background: var(--color-fg); color: var(--color-bg); }
+  .st-go:disabled { opacity: .5; cursor: default; }
+  .st-in:focus-visible, .st-go:focus-visible, .st-out:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .st-err { color: var(--color-bad) !important; min-height: 1.2em; }
+  .st-out { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 8px; padding: 6px 12px; }
+</style>
+<style>
+  /* Layout idea: one screen of cards on a 12-column grid. Numbers on top, charts in the middle, things to act on and reference below. */
+  .mk { container-type: inline-size; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .mk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
+  .mk-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .mk-lede { margin: 0; color: var(--color-fg-muted); }
+  .mk-grid { display: grid; grid-template-columns: 1fr; gap: var(--cds-gap-md); }
+  .mk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .mk-h { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .mk-src { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mk-err { margin: 0; color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .mk-err:empty { display: none; }
+  .mk-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mk-pill { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .mk-ok { color: var(--color-ok); }
+  .mk-warn { color: var(--color-warn); }
+  .mk-bad { color: var(--color-bad); }
+
+  .mk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr)); gap: var(--cds-gap-md); }
+  .mk-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .mk-tile-act { border-top: 3px solid var(--color-warn); }
+  .mk-k { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mk-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+
+  .mk-chart { position: relative; min-height: 190px; }
+  .mk-chart svg { display: block; max-width: 100%; }
+  .mk-chart text { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .mk-tick { fill: var(--cds-text-secondary); }
+  .mk-val { fill: var(--color-fg); }
+  .mk-axis { stroke: var(--cds-chart-axis); }
+  .mk-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+
+  .mk-bars { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 6em; }
+  .mk-bar-row { display: grid; grid-template-columns: minmax(6em, 42%) 1fr; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+  .mk-bar-track { display: flex; align-items: center; gap: var(--cds-gap-sm); min-width: 0; }
+  .mk-bar { height: 1.1em; border-radius: 3px; min-width: 2px; flex: none; }
+  .mk-bar-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .mk-scroll { overflow-x: auto; }
+  .mk-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
+  .mk-table th, .mk-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-md) var(--cds-pad-xs) 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .mk-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .mk-table .mk-num { text-align: right; }
+
+  .mk-items { display: flex; flex-direction: column; min-height: 4em; }
+  .mk-item { display: grid; grid-template-columns: 1fr auto; gap: var(--cds-gap-xs) var(--cds-gap-md); align-items: center; padding: var(--cds-pad-sm) 0 var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); border-left: 3px solid var(--color-warn); }
+  .mk-item-approve { border-left-color: var(--color-ok); }
+  .mk-item-reject { border-left-color: var(--color-bad); }
+  .mk-item-title { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .mk-item details { grid-column: 1 / -1; }
+  .mk-item summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mk-detail { margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-caption); max-width: 70ch; }
+  .mk-draft { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; padding: var(--cds-pad-md); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); max-height: 22em; overflow-y: auto; }
+  .mk-actions { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); align-items: center; justify-content: flex-end; }
+  .mk-btn { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); min-height: 2.2em; }
+  .mk-btn:hover { border-color: var(--color-fg-muted); }
+  .mk-btn:focus-visible, .mk-text:focus-visible, .mk summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .mk-btn:disabled { opacity: .5; cursor: default; }
+  .mk-btn-yes { border-color: var(--color-ok); color: var(--color-ok); }
+  .mk-btn-no { border-color: var(--color-bad); color: var(--color-bad); }
+  .mk-split { display: flex; height: .6em; border-radius: 999px; overflow: hidden; background: var(--color-border-line); }
+  .mk-split span { display: block; height: 100%; }
+
+  .mk-form { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .mk-text { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); resize: vertical; width: 100%; box-sizing: border-box; }
+  .mk-form .mk-btn { align-self: flex-start; }
+  .mk-msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .mk-msg { border-left: 2px solid var(--color-border-line); padding-left: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); }
+  .mk-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .mk-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: var(--cds-gap-sm); min-height: 5em; }
+  .mk-step { border-top: 3px solid var(--color-border-line); padding-top: var(--cds-pad-sm); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .mk-step-done { border-top-color: var(--color-ok); }
+  .mk-step-now { border-top-color: var(--color-warn); }
+  .mk-step-name { font-weight: var(--cds-font-weight-medium); }
+  .mk-step details { font-size: var(--cds-font-size-caption); }
+  .mk-step summary { cursor: pointer; color: var(--color-fg-muted); }
+
+  .mk-agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); gap: var(--cds-gap-sm); min-height: 6em; }
+  .mk-agent { border: 1px solid var(--color-border-line); border-left: 3px solid var(--color-ok); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; min-width: 0; }
+  .mk-agent-off { border-left-color: var(--color-warn); border-style: dashed; border-left-style: solid; }
+  .mk-agent-name { font-weight: var(--cds-font-weight-medium); }
+
+  .mk-meters { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 6em; }
+  .mk-meter-head { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+  .mk-meter-track { height: .6em; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
+  .mk-meter-fill { height: 100%; border-radius: 999px; }
+
+  .mk-office { position: relative; min-height: 300px; display: flex; justify-content: center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .mk-rot { justify-content: flex-start; }
+  .mk-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .mk-key { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+  .mk-dot { width: .8em; height: .8em; border-radius: 50%; display: inline-block; }
+  .mk-office svg { display: block; max-width: 100%; }
+  .mk-office text { font-family: var(--font-anthropic-sans); font-size: 12px; }
+  .mk-fig { cursor: pointer; outline: none; }
+  .mk-fig:focus-visible .mk-ring, .mk-fig:hover .mk-ring { opacity: 1; }
+  .mk-ring { fill: none; stroke: var(--color-fg); stroke-width: 2; opacity: 0; }
+  .mk-fig-on .mk-ring { opacity: 1; }
+  .mk-lab-bg { fill: var(--color-fg); }
+  .mk-lab { fill: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
+  .mk-badge { fill: var(--color-bad); }
+  .mk-badge-t { fill: #fff; font-weight: var(--cds-font-weight-medium); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mk-bob { animation: mk-bob 3.2s var(--cds-ease-out) infinite alternate; }
+    @keyframes mk-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+  }
+  .mk-chat { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-height: 5em; }
+  .mk-bubble { margin: 0; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); border-top-left-radius: 0; padding: var(--cds-pad-md); max-width: 60ch; }
+  .mk-sum { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .mk-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5em, 1fr)); gap: var(--cds-gap-md); min-height: 10em; }
+  .mk-post { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .mk-post-head { display: flex; flex-direction: column; padding: var(--cds-pad-sm) var(--cds-pad-md); }
+  .mk-post-title { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .mk-post-img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .mk-post-none { aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--cds-pad-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); border-top: 1px dashed var(--color-border-line); border-bottom: 1px dashed var(--color-border-line); background: var(--color-panel); }
+  .mk-post-body { padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); flex: 1; }
+  .mk-post-cap { margin: 0; font-size: var(--cds-font-size-caption); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow-y: auto; }
+  .mk-post .mk-actions { justify-content: flex-start; margin-top: auto; }
+
+  @container (min-width: 640px) {
+    .mk-grid { grid-template-columns: repeat(2, 1fr); }
+    .mk-wide { grid-column: 1 / -1; }
+  }
+  @container (min-width: 1000px) {
+    .mk-grid { grid-template-columns: repeat(12, 1fr); }
+    .mk-c4 { grid-column: span 4; } .mk-c5 { grid-column: span 5; } .mk-c6 { grid-column: span 6; }
+    .mk-c7 { grid-column: span 7; } .mk-c8 { grid-column: span 8; } .mk-wide, .mk-c12 { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="st-login" id="st-login" hidden>
+  <form class="st-box" id="st-form" autocomplete="on">
+    <h1>AI Marketing Team</h1>
+    <p>SKY TruFiber by AHBA Development. Para sa owner lang. Gamitin ang console account mo.</p>
+    <label>Username<input class="st-in" id="st-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Password<input class="st-in" id="st-pass" name="password" type="password" autocomplete="current-password" required></label>
+    <button class="st-go" id="st-go" type="submit">Mag-login</button>
+    <p class="st-err" id="st-err" role="alert"></p>
+  </form>
+</div>
+<div class="st-page" id="st-app" hidden>
+  <div class="st-bar"><span id="st-who"></span><button class="st-out" id="st-out" type="button">Mag-logout</button></div>
+<div class="mk">
+  <header class="mk-top" id="top">
+    <h1 class="mk-title">AI Marketing Team</h1>
+    <p class="mk-lede">SKY TruFiber by AHBA Development · Buffer numbers, <span data-draw="win">—</span></p>
+  </header>
+
+  <div class="mk-tiles" id="numbers">
+    <div class="mk-tile mk-tile-act" id="tile-waiting"><span class="mk-k">Naghihintay ng yes mo</span><span class="mk-v" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span></div>
+    <div class="mk-tile" id="tile-posts" data-embeddable><span class="mk-k">Posts</span><span class="mk-v dash-skeleton" data-draw="m-postCount" data-source="buffer_all" data-field="value" data-where="type=postCount">—</span></div>
+    <div class="mk-tile" id="tile-reach" data-embeddable><span class="mk-k">Reach</span><span class="mk-v dash-skeleton" data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</span></div>
+    <div class="mk-tile" id="tile-reactions"><span class="mk-k">Reactions</span><span class="mk-v dash-skeleton" data-draw="m-reactions" data-source="buffer_all" data-field="value" data-where="type=reactions">—</span></div>
+    <div class="mk-tile" id="tile-comments"><span class="mk-k">Comments</span><span class="mk-v dash-skeleton" data-draw="m-comments" data-source="buffer_all" data-field="value" data-where="type=comments">—</span></div>
+    <div class="mk-tile" id="tile-shares"><span class="mk-k">Shares</span><span class="mk-v dash-skeleton" data-draw="m-shares" data-source="buffer_all" data-field="value" data-where="type=shares">—</span></div>
+    <div class="mk-tile" id="tile-eng"><span class="mk-k">Engagement rate</span><span class="mk-v dash-skeleton" data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</span></div>
+    <div class="mk-tile" id="tile-agents"><span class="mk-k">Agents na built</span><span class="mk-v"><span data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</span> / <span data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</span></span></div>
+  </div>
+  <p class="mk-err" data-draw="res-msg"></p>
+
+  <div class="mk-grid" id="office-row">
+    <section class="mk-card mk-c8" id="office">
+      <h2 class="mk-h">Virtual office ng team</h2>
+      <p class="mk-src">I-drag ang office para umikot. Pindutin ang isang tao para sa report niya at mga for approval niya. Pulang bilog: may naghihintay ng yes mo. Putol-putol na linya: hindi pa built.</p>
+      <div class="mk-actions mk-rot">
+        <button class="mk-btn" type="button" id="rot-left">Ikot pakaliwa</button>
+        <button class="mk-btn" type="button" id="rot-right">Ikot pakanan</button>
+        <button class="mk-btn" type="button" id="rot-reset">Balik sa simula</button>
+      </div>
+      <div class="mk-legend" id="legend">
+        <span class="mk-key"><i class="mk-dot" data-group="0"></i>Plano at sulat</span>
+        <span class="mk-key"><i class="mk-dot" data-group="1"></i>Pictures at video</span>
+        <span class="mk-key"><i class="mk-dot" data-group="2"></i>Post at community</span>
+        <span class="mk-key"><i class="mk-dot" data-group="3"></i>Ads at results</span>
+        <span class="mk-key"><i class="mk-dot" data-group="4"></i>Director</span>
+      </div>
+      <div class="mk-office" data-draw="office" data-source="team waiting decisions"></div>
+    </section>
+
+    <section class="mk-card mk-c4" id="agent">
+      <h2 class="mk-h" data-draw="agent-name" data-source="team">—</h2>
+      <p class="mk-src" data-draw="agent-meta" data-source="team">—</p>
+      <div class="mk-chat" data-draw="agent-report" data-source="agent_reports"></div>
+      <h3 class="mk-k">For approval mula sa kanya</h3>
+      <div class="mk-items" data-draw="agent-items" data-source="waiting decisions"></div>
+    </section>
+
+    <section class="mk-card mk-wide" id="summary">
+      <h2 class="mk-h">Executive summary</h2>
+      <ul class="mk-sum">
+        <li><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> item ang naghihintay ng yes mo; <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo at <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang rejected.</li>
+        <li>Sa huling 28 days, <b data-draw="m-postCount" data-source="buffer_all" data-field="value" data-where="type=postCount">—</b> posts ang lumabas sa tatlong pages, reach <b data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</b>, engagement rate <b data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</b>.</li>
+        <li>Pinakamalakas na klase ng post sa Facebook: <b data-draw="best-kind" data-source="best_kind" data-field="kind" data-row="0">—</b>, average reach <b data-draw="best-reach" data-source="best_kind" data-field="avg_reach" data-row="0">—</b> (report ni Stats, Dec 26).</li>
+        <li>Susunod sa plano ng ads: <b data-draw="next-step" data-source="ad_plan">—</b>. Wala pang ad at wala pang gastos.</li>
+        <li>Team: <b data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</b> sa <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b> agents ang built.</li>
+      </ul>
+    </section>
+
+    <section class="mk-card mk-wide" id="pending-posts">
+      <h2 class="mk-h">Pending posts at itsura nila</h2>
+      <p class="mk-src">Mga post na hindi pa lumalabas. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
+      <div class="mk-posts" data-draw="posts" data-source="pending_posts decisions"></div>
+    </section>
+  </div>
+
+  <div class="mk-grid">
+    <section class="mk-card mk-c4" id="reach-channel" data-embeddable>
+      <h2 class="mk-h">Reach bawat channel</h2>
+      <p class="mk-src">Buffer, kuha ng team; hindi live</p>
+      <div class="mk-bars" role="img" aria-label="Reach ng Facebook, Instagram at TikTok" data-draw="chan-bars" data-source="by_channel"></div>
+    </section>
+
+    <section class="mk-card mk-c8" id="daily" data-embeddable>
+      <h2 class="mk-h">Posts bawat araw, December 2026</h2>
+      <p class="mk-src">Report ni Stats, Dec 26 · lahat ng channel · mga araw lang na may post</p>
+      <div class="mk-chart" data-draw="daily-chart" data-source="daily"></div>
+    </section>
+
+    <section class="mk-card mk-c6" id="kinds" data-embeddable>
+      <h2 class="mk-h">Average reach bawat klase ng post</h2>
+      <p class="mk-src">Report ni Stats, Dec 26 · Facebook, 50 posts · grouping ni Stats base sa caption</p>
+      <div class="mk-bars" role="img" aria-label="Average reach bawat klase ng Facebook post, pinakamataas sa itaas" data-draw="kinds-bars" data-source="content_kinds"></div>
+    </section>
+
+    <section class="mk-card mk-c6" id="hours" data-embeddable>
+      <h2 class="mk-h">Oras ng pag-post sa Facebook</h2>
+      <p class="mk-src">Report ni Stats, Dec 26 · 51 posts · Manila time</p>
+      <div class="mk-chart" data-draw="hours-chart" data-source="hours"></div>
+    </section>
+
+    <section class="mk-card mk-c7" id="top-posts">
+      <h2 class="mk-h">Top 5 posts ayon sa reach</h2>
+      <p class="mk-src">Report ni Stats, Dec 26 · Nov 27 hanggang Dec 26</p>
+      <div class="mk-scroll">
+        <table class="mk-table" data-source="top_posts" data-row-key="rank">
+          <thead><tr><th data-field="rank">#</th><th data-field="date">Petsa</th><th data-field="channel">Channel</th><th data-field="type">Uri</th><th data-field="caption">Unang linya ng caption</th><th class="mk-num" data-field="reach">Reach</th></tr></thead>
+          <tbody data-draw="top-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-card mk-c5" id="by-channel">
+      <h2 class="mk-h">Results bawat channel</h2>
+      <p class="mk-src">Buffer, kuha ng team; hindi live · kasama ang posts ng colleague mo</p>
+      <div class="mk-scroll">
+        <table class="mk-table" data-source="by_channel" data-row-key="channel">
+          <thead><tr><th data-field="channel">Channel</th><th class="mk-num" data-field="posts">Posts</th><th class="mk-num" data-field="reach">Reach</th><th class="mk-num" data-field="reactions">React.</th><th class="mk-num" data-field="comments">Comm.</th><th class="mk-num" data-field="shares">Shares</th></tr></thead>
+          <tbody data-draw="chan-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mk-card mk-c7" id="waiting">
+      <h2 class="mk-h">Naghihintay ng yes mo</h2>
+      <p class="mk-src">Naka-save ang sagot para sa team. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin.</p>
+      <div class="mk-split" role="img" aria-label="Ilan ang approved, rejected at wala pang sagot" data-draw="split" data-source="summary"></div>
+      <p class="mk-err" id="unsaved" hidden>Hindi na-save ang sagot mo. Subukan ulit.</p>
+      <div class="mk-items" data-draw="waiting-list" data-source="waiting decisions"></div>
+    </section>
+
+    <section class="mk-card mk-c5" id="messages">
+      <h2 class="mk-h">Mensahe para sa team</h2>
+      <p class="mk-src">Hindi live chat: babasahin ng team sa susunod na session, at lalabas dito ang sagot.</p>
+      <form class="mk-form" id="msg-form">
+        <label class="mk-k" for="msg-text">Mensahe mo</label>
+        <textarea class="mk-text" id="msg-text" rows="3"></textarea>
+        <button class="mk-btn" type="submit" id="msg-send">I-send sa team</button>
+      </form>
+      <p class="mk-err" id="msg-unsaved" hidden>Hindi na-send ang mensahe. Subukan ulit.</p>
+      <ul class="mk-msgs" data-draw="msg-list" data-source="messages"></ul>
+    </section>
+
+    <section class="mk-card mk-wide" id="ads">
+      <h2 class="mk-h">Plano ng unang boost</h2>
+      <p class="mk-src">Wala pang ad at wala pang gastos · Quezon City residents lang ang audience · ikaw lang ang magbubukas ng ad</p>
+      <ol class="mk-steps" data-draw="ad-steps" data-source="ad_plan"></ol>
+    </section>
+
+    <section class="mk-card mk-wide" id="credits">
+      <h2 class="mk-h">Credits ng tools</h2>
+      <p class="mk-src">Kuha noong Dec 26, 2026; hindi live</p>
+      <div class="mk-meters" data-draw="meters" data-source="credits"></div>
+    </section>
+
+    <section class="mk-card mk-wide" id="queue">
+      <h2 class="mk-h">Nasa Buffer ngayon</h2>
+      <p class="mk-src">Buffer, kuha ng team; hindi live · drafts at naka-schedule na post ng team · hindi kita rito ang naka-schedule sa Meta</p>
+      <p class="mk-src" id="queue-empty" hidden>Walang draft o naka-schedule na post sa Buffer ngayon.</p>
+      <p class="mk-err" data-draw="queue-msg"></p>
+      <div class="mk-scroll">
+        <table class="mk-table" data-source="buffer_queue" data-row-key="id">
+          <thead><tr><th data-field="channel">Channel</th><th data-field="status">Status</th><th data-field="dueAt">Schedule</th><th data-field="text">Caption</th></tr></thead>
+          <tbody data-draw="queue-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(async () => {
+  // Login and data live in Supabase (project "AHBA Operations"). Only the console's super user gets in.
+  const SB_URL = 'https://avjzkfxgzeyxtihkofed.supabase.co';
+  const SB_KEY = 'sb_publishable_2JM51zp2r5GUICznc6Nz4Q_B4UFS1da';   // public key; data is protected by the database rules
+  const IDLE_MINUTES = 15;                                           // auto-logout after this long with no activity
+  const sb = supabase.createClient(SB_URL, SB_KEY, {auth: {storage: window.sessionStorage, persistSession: true, autoRefreshToken: true}});
+  const $ = (id) => document.getElementById(id);
+  const show = (login) => { $('st-login').hidden = !login; $('st-app').hidden = login; };
+
+  // The dashboard's data sits in this folder as data.enc, locked with a key that only a logged-in owner can read.
+  const unlock = async () => {
+    const {data: keyRow, error} = await sb.from('mkt_data').select('value').eq('key', 'site_key').maybeSingle();
+    if (error || !keyRow) throw new Error('no key');
+    const raw = Uint8Array.from(atob(keyRow.value.k), (c) => c.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const buf = new Uint8Array(await (await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'})).arrayBuffer());
+    const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, key, buf.slice(12));
+    return JSON.parse(new TextDecoder().decode(plain));
+  };
+
+  let started = false;
+  const enter = async () => {
+    const {data: ok, error} = await sb.rpc('is_super');
+    if (error || ok !== true) { await sb.auth.signOut(); show(true); $('st-err').textContent = 'Walang access ang account na ito.'; return; }
+    let data;
+    try { data = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Hindi na-load ang data. Subukan ulit.'; return; }
+    show(false);
+    if (!started) { started = true; window.startDashboard(sb, data); }
+  };
+
+  $('st-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    $('st-err').textContent = '';
+    $('st-go').disabled = true;
+    const u = $('st-user').value.trim().toLowerCase();
+    const email = u.includes('@') ? u : u + '@ahbadash.app';
+    const {error} = await sb.auth.signInWithPassword({email, password: $('st-pass').value});
+    $('st-pass').value = '';
+    $('st-go').disabled = false;
+    if (error) { $('st-err').textContent = 'Mali ang username o password.'; return; }
+    await enter();
+  });
+  const leave = async () => { await sb.auth.signOut(); window.location.reload(); };
+  $('st-out').addEventListener('click', leave);
+
+  let idle;
+  const tick = () => { clearTimeout(idle); idle = setTimeout(() => { if (!$('st-app').hidden) leave(); }, IDLE_MINUTES * 60000); };
+  ['pointerdown', 'keydown', 'scroll', 'pointermove'].forEach((n) => window.addEventListener(n, tick, {passive: true}));
+  tick();
+
+  const {data: {session}} = await sb.auth.getSession();
+  if (session) await enter(); else show(true);
+})();
+</script>
+<script>
+// Everything below draws the dashboard once the owner is in.
+window.startDashboard = (sb, DATA) => {
+  // ---- a small stand-in for the data layer the page was first written for ----
+  const store = new Map(Object.entries(DATA).map(([k, v]) => [k, (v.rows || [])]));
+  const draws = new Map(), calcs = [];
+  const run = (name) => { const fn = draws.get(name); if (fn) document.querySelectorAll('[data-draw="' + name + '"]').forEach((n) => { try { fn(n); } catch (e) { console.error(name, e); } }); };
+  const recalc = () => calcs.forEach((c) => { if (c.inputs.every((i) => store.has(i))) store.set(c.id, c.fn(...c.inputs.map((i) => store.get(i)))); });
+  const redrawAll = () => { recalc(); draws.forEach((_, name) => run(name)); };
+  const dash = {
+    colors: ['#2a78d6', '#e8622c', '#12a37f', '#d99a10', '#d6408a', '#7a5af8'],
+    data: (id) => (store.has(id) ? {status: 'ok', data: store.get(id)} : {status: 'missing', data: null}),
+    draw: (name, fn) => { if (fn) draws.set(name, fn); else run(name); },
+    calc: (id, def) => { if (!store.has(id)) calcs.push({id, inputs: def.inputs, fn: def.fn}); },
+    loader: () => {}, setParams: () => {},
+  };
+  const INFO = (store.get('info') || [{}])[0];
+  const loadSaved = async () => {
+    const [d, m] = await Promise.all([sb.from('mkt_decisions').select('item_id, decision, title, at'), sb.from('mkt_messages').select('id, text, at, status, reply')]);
+    if (!d.error) store.set('decisions', d.data.map((r) => ({id: r.item_id, decision: r.decision, title: r.title, at: r.at})));
+    if (!m.error) store.set('messages', m.data);
+    redrawAll();
+  };
+
+  // The window of the Buffer numbers. Change DAYS to change it (Buffer Free allows up to 31).
+  const DAYS = 28;
+  const pad = (n) => String(n).padStart(2, '0');
+  const manilaDay = (back) => {
+    const d = new Date(Date.now() + 8 * 3600e3 - back * 86400e3);
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  };
+  const END = manilaDay(0);
+  const START = manilaDay(DAYS);
+  
+
+  const num = d3.format(',');
+  const dayFmt = d3.utcFormat('%b %-d, %Y');
+  const shortDay = d3.utcFormat('%b %-d');
+  const parseDay = d3.utcParse('%Y-%m-%d');
+  const toDay = (s) => (s ? parseDay(String(s).slice(0, 10)) : null);
+  const showDay = (s, f) => { const d = toDay(s); return d ? (f || dayFmt)(d) : ''; };
+  const stampFmt = d3.timeFormat('%b %-d, %-I:%M %p');
+  const showStamp = (s) => { const d = new Date(s); return isNaN(d) ? '' : stampFmt(d); };
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+  // What Buffer answers is a list of metrics; this makes one row per metric.
+  const metricsLoader = ({answer, items}) => {
+    const first = (items && items.length ? items[0] : answer) || {};
+    if (!Array.isArray(first.metrics)) throw new Error('Walang metrics sa sagot ng Buffer.');
+    return {
+      columns: ['type', 'name', 'value', 'unit'],
+      rows: first.metrics.map((m) => ({type: m.type, name: m.name, value: m.value, unit: m.unit})),
+      meta: first.metricsUpdatedAt ? [{label: 'Metrics updated by Buffer', value: String(first.metricsUpdatedAt)}] : [],
+    };
+  };
+  ['buffer_all', 'buffer_fb', 'buffer_ig', 'buffer_tt'].forEach((id) => dash.loader(id, {description: 'Isang row bawat metric mula sa sagot ng Buffer.', fn: metricsLoader}));
+
+  dash.loader('buffer_queue', {
+    description: 'Isang row bawat post; unang 140 characters lang ng caption.',
+    fn: ({answer, items}) => {
+      const first = (items && items.length ? items[0] : answer) || {};
+      if (!Array.isArray(first.edges)) throw new Error('Walang listahan ng posts sa sagot ng Buffer.');
+      return {
+        columns: ['id', 'channel', 'status', 'dueAt', 'text', 'createdAt'],
+        rows: first.edges.map((e) => {
+          const p = e.node || {};
+          return {id: p.id, channel: p.channelService, status: p.status, dueAt: p.dueAt || '', text: String(p.text || '').slice(0, 140), createdAt: p.createdAt || ''};
+        }),
+        truncated: !!(first.pageInfo && first.pageInfo.hasNextPage),
+      };
+    },
+  });
+
+  dash.calc('by_channel', {
+    title: 'Results bawat channel',
+    description: 'Ang metrics ng Buffer ng bawat channel, isang row bawat channel.',
+    inputs: ['buffer_fb', 'buffer_ig', 'buffer_tt'],
+    fn: (facebook, instagram, tiktok) => [['Facebook', facebook], ['Instagram', instagram], ['TikTok', tiktok]].map(([channel, rows]) => {
+      const v = (type) => { const r = (rows || []).find((x) => x.type === type); return r ? r.value : null; };
+      return {channel, posts: v('postCount'), reach: v('reach'), reactions: v('reactions'), comments: v('comments'), shares: v('shares')};
+    }),
+  });
+
+  dash.calc('summary', {
+    title: 'Bilang ng items at agents',
+    description: 'Ilang item ang wala pang sagot, ilan ang approved at rejected, at ilang agents ang built.',
+    inputs: ['waiting', 'decisions', 'team'],
+    fn: (waiting, decisions, team) => {
+      const ids = new Set((waiting || []).map((w) => w.id));
+      const mine = (decisions || []).filter((d) => ids.has(d.id));
+      const approved = mine.filter((d) => d.decision === 'approve').length;
+      const rejected = mine.filter((d) => d.decision === 'reject').length;
+      return [{waiting: ids.size - approved - rejected, approved, rejected, answered: approved + rejected, built: (team || []).filter((t) => t.status === 'Built').length, total: (team || []).length}];
+    },
+  });
+
+  // 'ok', 'loading', 'error' or 'wait' for a set of sources; also shows or clears the loading placeholder.
+  const stateOf = (node, ids) => {
+    const st = ids.map((id) => dash.data(id).status);
+    const loading = st.includes('loading');
+    node.classList.toggle('dash-skeleton', loading);
+    if (st.includes('error') || st.includes('missing')) return 'error';
+    if (st.every((s) => s === 'ok')) return 'ok';
+    return loading ? 'loading' : 'wait';
+  };
+  const notReady = (box, s, what) => { box.replaceChildren(el('p', s === 'error' ? 'mk-err' : 'mk-src', s === 'error' ? 'Hindi na-load ang ' + what + '.' : '—')); };
+
+  // Horizontal bars with the value printed beside each bar.
+  const hbars = (box, rows, o) => {
+    const max = d3.max(rows, o.value) || 1;
+    box.replaceChildren(...rows.map((r) => {
+      const row = el('div', 'mk-bar-row');
+      const track = el('div', 'mk-bar-track');
+      const bar = el('div', 'mk-bar');
+      bar.style.width = (62 * (o.value(r) || 0) / max) + '%';
+      bar.style.background = dash.colors[0];
+      track.append(bar, el('span', 'mk-bar-val', o.text(r)));
+      row.append(el('span', '', o.label(r)), track);
+      return row;
+    }));
+  };
+
+  // Vertical bars: value on top of each bar, label under it, and a tooltip.
+  const cols = (box, rows, o) => {
+    const W = Math.max(box.clientWidth || 0, 240), H = 190, m = {t: 20, r: 2, b: 22, l: 2};
+    const x = d3.scaleBand().domain(rows.map(o.label)).range([m.l, W - m.r]).padding(0.25);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, o.value) || 1]).range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img').attr('aria-label', o.aria);
+    const tip = el('div', 'mk-tip');
+    tip.hidden = true;
+    svg.append('line').attr('class', 'mk-axis').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0) + 0.5).attr('y2', y(0) + 0.5);
+    const g = svg.selectAll('g').data(rows).join('g');
+    g.append('rect').attr('x', (d) => x(o.label(d))).attr('y', (d) => y(o.value(d))).attr('width', x.bandwidth()).attr('height', (d) => y(0) - y(o.value(d))).attr('rx', 2)
+      .style('fill', dash.colors[0])
+      .on('pointerenter pointermove', (ev, d) => {
+        const r = box.getBoundingClientRect();
+        tip.hidden = false;
+        tip.textContent = o.tip(d);
+        tip.style.left = Math.max(0, Math.min(ev.clientX - r.left + 10, W - tip.offsetWidth - 2)) + 'px';
+        tip.style.top = Math.max(0, ev.clientY - r.top - 34) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    g.append('text').attr('class', 'mk-val').attr('text-anchor', 'middle').attr('x', (d) => x(o.label(d)) + x.bandwidth() / 2).attr('y', (d) => y(o.value(d)) - 5).text((d) => num(o.value(d)));
+    g.append('text').attr('class', 'mk-tick').attr('text-anchor', 'middle').attr('x', (d) => x(o.label(d)) + x.bandwidth() / 2).attr('y', H - 6).text(o.label);
+    box.replaceChildren(svg.node(), tip);
+  };
+
+  [['n-waiting', 'waiting'], ['n-approved', 'approved'], ['n-rejected', 'rejected'], ['n-built', 'built'], ['n-total', 'total']].forEach(([name, field]) => {
+    dash.draw(name, (node) => {
+      const s = stateOf(node, ['summary']);
+      const rows = dash.data('summary').data;
+      node.textContent = s === 'ok' && rows && rows[0] ? num(rows[0][field]) : '—';
+    });
+  });
+
+  dash.draw('win', (node) => { node.textContent = showDay(INFO.buffer_from) + ' hanggang ' + showDay(INFO.buffer_to) + ' (kuha noong ' + showDay(INFO.as_of) + ')'; });
+
+  // --- Buffer numbers (live) ---
+  ['postCount', 'reach', 'reactions', 'comments', 'shares', 'engagementRate'].forEach((type) => {
+    dash.draw('m-' + type, (node) => {
+      const s = stateOf(node, ['buffer_all']);
+      const r = s === 'ok' ? dash.data('buffer_all').data.find((x) => x.type === type) : null;
+      node.textContent = r && r.value != null ? (type === 'engagementRate' ? r.value + '%' : num(r.value)) : '—';
+    });
+  });
+
+  dash.draw('res-msg', (node) => {
+    const bad = ['buffer_all', 'buffer_fb', 'buffer_ig', 'buffer_tt'].some((id) => dash.data(id).status === 'error');
+    node.textContent = bad ? 'Hindi na-load ang ilang numbers mula sa Buffer. Subukan ulit mamaya.' : '';
+  });
+
+  dash.draw('chan-bars', (box) => {
+    const s = stateOf(box, ['by_channel']);
+    if (s !== 'ok') return notReady(box, s, 'reach bawat channel');
+    hbars(box, dash.data('by_channel').data || [], {label: (r) => r.channel, value: (r) => r.reach, text: (r) => (r.reach == null ? '—' : num(r.reach))});
+  });
+
+  dash.draw('chan-rows', (body) => {
+    const s = stateOf(body, ['by_channel']);
+    const rows = s === 'ok' ? dash.data('by_channel').data || [] : [];
+    const cell = (v) => el('td', 'mk-num', v == null ? '—' : num(v));
+    body.replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      tr.dataset.key = r.channel;
+      tr.append(el('td', '', r.channel), cell(r.posts), cell(r.reach), cell(r.reactions), cell(r.comments), cell(r.shares));
+      return tr;
+    }));
+  });
+
+  // --- From the Stats report (files) ---
+  dash.draw('daily-chart', (box) => {
+    const s = stateOf(box, ['daily']);
+    if (s !== 'ok') return notReady(box, s, 'posts bawat araw');
+    const rows = dash.data('daily').data.slice().sort((a, b) => a.day - b.day);
+    cols(box, rows, {label: (r) => String(r.day), value: (r) => +r.posts, tip: (r) => showDay(r.date, shortDay) + ': ' + r.posts + ' posts', aria: 'Bilang ng posts bawat araw ng December 2026'});
+  });
+
+  dash.draw('hours-chart', (box) => {
+    const s = stateOf(box, ['hours']);
+    if (s !== 'ok') return notReady(box, s, 'oras ng pag-post');
+    const rows = dash.data('hours').data.slice().sort((a, b) => a.h24 - b.h24);
+    cols(box, rows, {label: (r) => String(r.hour).replace(' AM', 'a').replace(' PM', 'p'), value: (r) => +r.posts, tip: (r) => r.hour + ': ' + r.posts + ' posts', aria: 'Bilang ng Facebook posts bawat oras ng araw'});
+  });
+
+  dash.draw('kinds-bars', (box) => {
+    const s = stateOf(box, ['content_kinds']);
+    if (s !== 'ok') return notReady(box, s, 'report ni Stats');
+    const rows = dash.data('content_kinds').data.slice().sort((a, b) => b.avg_reach - a.avg_reach);
+    hbars(box, rows, {label: (r) => r.kind, value: (r) => +r.avg_reach, text: (r) => d3.format('.1f')(r.avg_reach) + ' · ' + r.posts + ' posts'});
+  });
+
+  dash.draw('top-rows', (body) => {
+    const s = stateOf(body, ['top_posts']);
+    const rows = s === 'ok' ? dash.data('top_posts').data.slice().sort((a, b) => a.rank - b.rank) : [];
+    body.replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      tr.dataset.key = r.rank;
+      tr.append(el('td', '', r.rank), el('td', '', showDay(r.date, shortDay)), el('td', '', r.channel), el('td', '', r.type), el('td', '', r.caption), el('td', 'mk-num', num(r.reach)));
+      return tr;
+    }));
+  });
+
+  // --- Items waiting for the owner's yes ---
+  const flag = (id, saved) => document.querySelectorAll('#' + id).forEach((p) => { p.hidden = saved; });
+
+  async function decide(id, title, decision) {
+    const res = decision
+      ? await sb.from('mkt_decisions').upsert({item_id: id, decision, title, at: new Date().toISOString()})
+      : await sb.from('mkt_decisions').delete().eq('item_id', id);
+    flag('unsaved', !res.error);
+    await loadSaved();
+  }
+
+  dash.draw('split', (bar) => {
+    const s = stateOf(bar, ['summary']);
+    const r = s === 'ok' && dash.data('summary').data ? dash.data('summary').data[0] : null;
+    const total = r ? r.approved + r.rejected + r.waiting : 0;
+    const part = (n, color) => { const p = el('span'); p.style.width = (total ? 100 * n / total : 0) + '%'; p.style.background = color; return p; };
+    bar.replaceChildren(...(r ? [part(r.approved, 'var(--color-ok)'), part(r.rejected, 'var(--color-bad)'), part(r.waiting, 'var(--color-warn)')] : []));
+  });
+
+  const answersMap = () => new Map(dash.data('decisions').data.map((d) => [d.id, d]));
+  const decidedOf = (a) => (a && (a.decision === 'approve' || a.decision === 'reject') ? a.decision : '');
+  const buttons = (id, title, decided) => {
+    const actions = el('div', 'mk-actions');
+    const mk = (label, cls, value) => {
+      const b = el('button', 'mk-btn ' + cls, label);
+      b.type = 'button';
+      b.addEventListener('click', () => { actions.querySelectorAll('button').forEach((x) => { x.disabled = true; }); decide(id, title, value); });
+      return b;
+    };
+    if (decided !== 'approve') actions.append(mk('Approve', 'mk-btn-yes', 'approve'));
+    if (decided !== 'reject') actions.append(mk('Reject', 'mk-btn-no', 'reject'));
+    if (decided) actions.append(mk('Burahin', '', ''));
+    return actions;
+  };
+  const sayDecided = (a, decided) => (decided === 'approve' ? 'Approved mo, ' + showStamp(a.at) : decided === 'reject' ? 'Rejected mo, ' + showStamp(a.at) : 'wala ka pang sagot');
+
+  // One list of items with Approve / Reject, used for the whole list and for one agent.
+  const drawItems = (box, rows, emptyText) => {
+    const answers = answersMap();
+    const open = new Set([...box.querySelectorAll('details[open]')].map((d) => d.dataset.id));
+    const items = rows.map((w) => {
+      const a = answers.get(w.id);
+      const decided = decidedOf(a);
+      const item = el('article', 'mk-item' + (decided ? ' mk-item-' + decided : ''));
+      const left = el('div');
+      left.append(el('h3', 'mk-item-title', w.title), el('span', 'mk-meta', w.kind + ' · mula kay ' + w.by + ' · ' + sayDecided(a, decided)));
+      const more = el('details');
+      more.dataset.id = w.id;
+      more.open = open.has(w.id);
+      more.append(el('summary', '', w.draft ? 'Detalye at buong draft' : 'Detalye'), el('p', 'mk-detail', w.detail));
+      if (w.draft) more.append(el('pre', 'mk-draft', w.draft));
+      item.append(left, buttons(w.id, w.title, decided), more);
+      return item;
+    });
+    box.replaceChildren(...(items.length ? items : [el('p', 'mk-src', emptyText)]));
+  };
+
+  dash.draw('waiting-list', (box) => {
+    const s = stateOf(box, ['waiting', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'listahan ng items');
+    drawItems(box, dash.data('waiting').data, 'Walang item na naghihintay ngayon.');
+  });
+
+  // --- Virtual office ---
+  let picked = null;      // name of the agent the owner selected
+  let refocus = false;    // put the keyboard focus back on the selected person after a redraw
+  const waveOf = (n) => (n <= 6 ? 0 : n <= 10 ? 1 : n <= 13 ? 2 : n <= 15 ? 3 : 4);
+  const teamRows = () => dash.data('team').data.slice().sort((a, b) => a.n - b.n);
+  const itemsOf = (name) => dash.data('waiting').data.filter((w) => String(w.by).includes(name));
+  const openCount = (name, answers) => itemsOf(name).filter((w) => !decidedOf(answers.get(w.id))).length;
+  const current = () => {
+    const rows = teamRows();
+    let r = rows.find((x) => x.name === picked);
+    if (!r) {
+      const answers = answersMap();
+      r = rows.find((x) => openCount(x.name, answers) > 0) || rows[0];
+      picked = r ? r.name : null;
+    }
+    return r;
+  };
+  const pick = (name, byKey) => { picked = name; refocus = !!byKey; ['office', 'agent-name', 'agent-meta', 'agent-report', 'agent-items'].forEach((n) => dash.draw(n)); };
+
+  // The office is a small 3D scene: every point has x, z (floor) and a height, turned by `yaw` and
+  // drawn back to front. Dragging or the three buttons change `yaw`. HOME is the starting angle.
+  const HOME = Math.PI * 1.25;   // seen from the front, so the faces show
+  let yaw = HOME;
+  let officeRender = null;
+  let drag = null;
+  const wired = new WeakSet();
+
+  dash.draw('office', (box) => {
+    const s = stateOf(box, ['team', 'waiting', 'decisions']);
+    if (s !== 'ok') { officeRender = null; return notReady(box, s, 'office ng team'); }
+    const rows = teamRows();
+    const sel = current();
+    const answers = answersMap();
+    const N = Math.ceil(Math.sqrt(rows.length));
+    const W = Math.min(Math.max(box.clientWidth || 0, 280), 860);
+    const S = (W - 24) / (N * Math.SQRT2);          // pixels per floor cell
+    const k = Math.max(0.6, Math.min(1.5, S / 88)); // size of people and desks
+    const half = N * Math.SQRT2 / 2 * S * 0.5;
+    const ox = W / 2, oy = 70 * k + 22 + half;
+    const H = oy + half + 20;
+    const pts = (list) => list.map((p) => p.join(',')).join(' ');
+
+    const render = () => {
+      const c = Math.cos(yaw), sn = Math.sin(yaw);
+      const turn = (x, z) => { x -= N / 2; z -= N / 2; return [x * c - z * sn, x * sn + z * c]; };
+      const P = (x, z, h) => { const r = turn(x, z); return [ox + r[0] * S, oy + r[1] * S * 0.5 - (h || 0)]; };
+      const depth = (x, z) => turn(x, z)[1];
+      const svg = d3.create('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'group').attr('aria-label', 'Virtual office: ' + rows.length + ' agents sa kani-kanilang desk');
+      // light from the upper left and shade toward the lower right, laid over every solid
+      const defs = svg.append('defs');
+      const light = defs.append('radialGradient').attr('id', 'mk-light').attr('cx', '34%').attr('cy', '26%').attr('r', '55%');
+      light.append('stop').attr('offset', '0%').style('stop-color', '#fff').style('stop-opacity', 0.6);
+      light.append('stop').attr('offset', '100%').style('stop-color', '#fff').style('stop-opacity', 0);
+      const shade = defs.append('radialGradient').attr('id', 'mk-shade').attr('cx', '38%').attr('cy', '32%').attr('r', '75%');
+      shade.append('stop').attr('offset', '55%').style('stop-color', '#000').style('stop-opacity', 0);
+      shade.append('stop').attr('offset', '100%').style('stop-color', '#000').style('stop-opacity', 0.38);
+      const floor = [P(0, 0), P(N, 0), P(N, N), P(0, N)];
+      svg.append('polygon').attr('points', pts(floor.map((p) => [p[0], p[1] + 7]))).style('fill', dash.colors[0]);
+      svg.append('polygon').attr('points', pts(floor)).style('fill', 'var(--color-bg)').style('stroke', 'var(--color-border-line)');
+      for (let i = 1; i < N; i++) {
+        [[P(i, 0), P(i, N)], [P(0, i), P(N, i)]].forEach(([a, b]) => svg.append('line').attr('x1', a[0]).attr('y1', a[1]).attr('x2', b[0]).attr('y2', b[1]).style('stroke', 'var(--cds-chart-grid)'));
+      }
+      const things = [];
+      rows.forEach((r, i) => {
+        const gx = i % N, gy = Math.floor(i / N);
+        things.push({kind: 'desk', r, gx, gy, d: depth(gx + 0.5, gy + 0.29)}, {kind: 'person', r, gx, gy, i, d: depth(gx + 0.5, gy + 0.76)});
+      });
+      things.sort((a, b) => a.d - b.d);
+      const scene = svg.append('g');
+      const labels = svg.append('g').style('pointer-events', 'none');
+      let focusNode = null, onLabel = null;
+      things.forEach((t) => {
+        const {r, gx, gy} = t;
+        if (t.kind === 'desk') {
+          // a box: the sides that face the viewer, then the top, then a screen standing on it
+          const hd = 13 * k;
+          const foot = [[gx + 0.2, gy + 0.14], [gx + 0.8, gy + 0.14], [gx + 0.8, gy + 0.44], [gx + 0.2, gy + 0.44]];
+          const mid = turn(gx + 0.5, gy + 0.29);
+          const g = scene.append('g');
+          foot.forEach((a, j) => {
+            const b = foot[(j + 1) % 4];
+            const m = turn((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+            if (m[1] - mid[1] <= 0) return;
+            g.append('polygon').attr('points', pts([P(a[0], a[1], hd), P(b[0], b[1], hd), P(b[0], b[1]), P(a[0], a[1])])).style('fill', 'var(--color-border-line)').style('opacity', j % 2 ? 0.6 : 1);
+          });
+          g.append('polygon').attr('points', pts(foot.map((p) => P(p[0], p[1], hd)))).style('fill', 'var(--color-panel)').style('stroke', 'var(--color-border-line)');
+          const m1 = [gx + 0.38, gy + 0.24], m2 = [gx + 0.62, gy + 0.24];
+          g.append('polygon').attr('points', pts([P(m1[0], m1[1], hd), P(m2[0], m2[1], hd), P(m2[0], m2[1], hd + 12 * k), P(m1[0], m1[1], hd + 12 * k)])).style('fill', 'var(--color-fg-muted)').style('opacity', 0.55);
+          return;
+        }
+        const built = r.status === 'Built';
+        const on = sel && r.name === sel.name;
+        const color = built ? dash.colors[(r.group != null ? r.group : waveOf(r.n)) % dash.colors.length] : 'var(--color-border-line)';
+        const n = openCount(r.name, answers);
+        const g = scene.append('g').attr('class', 'mk-fig' + (on ? ' mk-fig-on' : '')).attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', on ? 'true' : 'false')
+          .attr('aria-label', (r.label || r.name) + (built ? '' : ', hindi pa built') + (n ? ', ' + n + ' item para sa approval mo' : ''))
+          .on('click', () => pick(r.name, false))
+          .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(r.name, true); } });
+        if (on) focusNode = g.node();
+        const f = P(gx + 0.5, gy + 0.76);
+        g.append('ellipse').attr('cx', f[0]).attr('cy', f[1]).attr('rx', 13 * k).attr('ry', 6.5 * k).style('fill', 'var(--color-fg)').style('opacity', 0.12);
+        g.append('ellipse').attr('class', 'mk-ring').attr('cx', f[0]).attr('cy', f[1]).attr('rx', 18 * k).attr('ry', 9 * k);
+        const body = g.append('g').attr('class', 'mk-bob').style('animation-delay', (-(t.i % 5) * 0.6) + 's');
+        // A 3D model made of round solids: body, head, two arms and two eyes. Each part has a place
+        // around the figure's own centre, so arms and face turn with the office; the face looks at the desk.
+        const off = (ax, az, r) => [(ax * c - az * sn) * r, (ax * sn + az * c) * r * 0.5, ax * sn + az * c];
+        const armored = built && r.agent === 'marketing-director';   // the director wears armour
+        const ARMOR = '#3a3f4b';
+        const solid = (cx, cy, rx, ry, fill) => {
+          const e = body.append('ellipse').attr('cx', cx).attr('cy', cy).attr('rx', rx).attr('ry', ry).style('fill', fill || color);
+          if (!built) e.style('stroke', 'var(--color-fg-muted)').style('stroke-dasharray', '3 3');
+          body.append('ellipse').attr('cx', cx).attr('cy', cy).attr('rx', rx).attr('ry', ry).style('fill', 'url(#mk-shade)');
+          body.append('ellipse').attr('cx', cx).attr('cy', cy).attr('rx', rx).attr('ry', ry).style('fill', 'url(#mk-light)');
+        };
+        const arms = [-1, 1].map((side) => off(side, -0.15, 13 * k));
+        const arm = (o) => solid(f[0] + o[0], f[1] - 17 * k + o[1], 4.6 * k, 9.5 * k);
+        arms.filter((o) => o[2] <= 0).forEach(arm);
+        const pad = (o) => { if (armored) solid(f[0] + o[0], f[1] - 26 * k + o[1], 6 * k, 5 * k, ARMOR); };
+        arms.filter((o) => o[2] <= 0).forEach(pad);
+        solid(f[0], f[1] - 16.5 * k, 13 * k, 16.5 * k);
+        if (armored) {
+          const ch = off(0, -1, 6 * k);
+          if (ch[2] > 0.1) {
+            solid(f[0] + ch[0], f[1] - 20 * k + ch[1] * 0.5, 9 * k * (0.4 + 0.6 * ch[2]), 9 * k, ARMOR);
+            body.append('circle').attr('cx', f[0] + ch[0] * 1.15).attr('cy', f[1] - 21 * k + ch[1] * 0.5).attr('r', 2.2 * k * (0.5 + 0.5 * ch[2])).style('fill', color);
+          }
+          solid(f[0], f[1] - 5 * k, 12.5 * k, 5 * k, ARMOR);
+        }
+        arms.filter((o) => o[2] > 0).forEach(arm);
+        arms.filter((o) => o[2] > 0).forEach(pad);
+        solid(f[0], f[1] - 39 * k, 9.5 * k, 8.5 * k);
+        if (armored) {
+          solid(f[0], f[1] - 43.5 * k, 10 * k, 5.4 * k, ARMOR);
+          body.append('rect').attr('x', f[0] - 1.2 * k).attr('y', f[1] - 52 * k).attr('width', 2.4 * k).attr('height', 5 * k).attr('rx', 1.2 * k).style('fill', color);
+        }
+        [-0.42, 0.42].forEach((t) => {
+          const o = off(Math.sin(t), -Math.cos(t), 8.6 * k);
+          if (o[2] < 0.12) return;
+          body.append('ellipse').attr('cx', f[0] + o[0]).attr('cy', f[1] - 39.5 * k + o[1] * 0.5).attr('rx', 1.6 * k * Math.min(1, 0.45 + o[2])).attr('ry', 1.7 * k).style('fill', armored ? '#fff' : '#1b1b1b');
+        });
+        if (n) {
+          body.append('circle').attr('class', 'mk-badge').attr('cx', f[0] + 12 * k).attr('cy', f[1] - 48 * k).attr('r', 8);
+          body.append('text').attr('class', 'mk-badge-t').attr('x', f[0] + 12 * k).attr('y', f[1] - 48 * k + 4).attr('text-anchor', 'middle').text(n);
+        }
+        // name label; the selected person's label carries the specialization and is drawn last
+        const text = on ? (r.label || r.name) : r.name;
+        const w = text.length * 6.7 + 16;
+        const lx = Math.max(2, Math.min(f[0] - w / 2, W - w - 2));
+        const ly = f[1] - 50 * k - 24;
+        const lab = labels.append('g');
+        lab.append('rect').attr('class', 'mk-lab-bg').attr('x', lx).attr('y', ly).attr('width', w).attr('height', 19).attr('rx', 9.5).style('opacity', on ? 1 : 0.72);
+        lab.append('text').attr('class', 'mk-lab').attr('x', lx + w / 2).attr('y', ly + 13.5).attr('text-anchor', 'middle').text(text);
+        if (on) onLabel = lab;
+      });
+      if (onLabel) onLabel.raise();
+      box.replaceChildren(svg.node());
+      if (refocus && focusNode) { refocus = false; focusNode.focus(); }
+    };
+    officeRender = render;
+    render();
+
+    // drag left or right to turn the office; a plain click still selects a person
+    if (!wired.has(box)) {
+      wired.add(box);
+      box.addEventListener('pointerdown', (ev) => { drag = {x: ev.clientX, yaw0: yaw, moved: false, id: ev.pointerId}; });
+      box.addEventListener('pointermove', (ev) => {
+        if (!drag) return;
+        const dx = ev.clientX - drag.x;
+        if (!drag.moved && Math.abs(dx) < 5) return;
+        if (!drag.moved) { drag.moved = true; try { box.setPointerCapture(drag.id); } catch (e) {} }
+        yaw = drag.yaw0 - dx * 0.01;
+        if (officeRender) officeRender();
+      });
+      ['pointerup', 'pointercancel'].forEach((name) => box.addEventListener(name, () => { drag = null; }));
+    }
+  });
+
+  document.querySelectorAll('#legend .mk-dot').forEach((d) => { d.style.background = dash.colors[(+d.dataset.group) % dash.colors.length]; });
+
+  // The three buttons turn the office a quarter of a quarter turn at a time, or back to the start.
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const turnTo = (target) => {
+    if (still || !officeRender) { yaw = target; if (officeRender) officeRender(); return; }
+    const from = yaw, t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 350);
+      yaw = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      if (officeRender) officeRender();
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  [['rot-left', () => yaw + Math.PI / 4], ['rot-right', () => yaw - Math.PI / 4], ['rot-reset', () => HOME]].forEach(([id, to]) => {
+    document.querySelectorAll('#' + id).forEach((b) => b.addEventListener('click', () => turnTo(to())));
+  });
+
+  dash.draw('agent-name', (node) => {
+    const s = stateOf(node, ['team', 'waiting', 'decisions']);
+    const r = s === 'ok' ? current() : null;
+    node.textContent = r ? (r.label || r.name) : '—';
+  });
+
+  dash.draw('agent-meta', (node) => {
+    const s = stateOf(node, ['team', 'waiting', 'decisions']);
+    const r = s === 'ok' ? current() : null;
+    node.textContent = r ? (r.status === 'Built' ? 'Built' : 'Hindi pa built') + ' · ' + r.job + ' · Tool: ' + r.tool : '—';
+  });
+
+  dash.draw('agent-report', (box) => {
+    const s = stateOf(box, ['agent_reports', 'team', 'waiting', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'report');
+    const r = current();
+    const rep = r ? dash.data('agent_reports').data.find((x) => x.name === r.name) : null;
+    box.replaceChildren(el('p', 'mk-bubble', rep ? rep.report : 'Wala pa siyang report.'), el('span', 'mk-meta', rep ? 'Report niya noong ' + showDay(rep.as_of) + '; ina-update ito ng team, hindi live' : ''));
+  });
+
+  dash.draw('agent-items', (box) => {
+    const s = stateOf(box, ['team', 'waiting', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'items');
+    const r = current();
+    drawItems(box, r ? itemsOf(r.name) : [], 'Wala siyang item na naghihintay ng yes mo.');
+  });
+
+  // --- Executive summary pieces ---
+  dash.calc('best_kind', {
+    title: 'Pinakamalakas na klase ng post',
+    description: 'Ang klase ng Facebook post na may pinakamataas na average reach sa report ni Stats.',
+    inputs: ['content_kinds'],
+    fn: (kinds) => (kinds || []).slice().sort((a, b) => b.avg_reach - a.avg_reach).slice(0, 1),
+  });
+  [['best-kind', (r) => r.kind], ['best-reach', (r) => d3.format('.1f')(r.avg_reach)]].forEach(([name, show]) => {
+    dash.draw(name, (node) => {
+      const s = stateOf(node, ['best_kind']);
+      const rows = dash.data('best_kind').data;
+      node.textContent = s === 'ok' && rows && rows[0] ? show(rows[0]) : '—';
+    });
+  });
+  dash.draw('next-step', (node) => {
+    const s = stateOf(node, ['ad_plan']);
+    const today = manilaDay(0);
+    const rows = s === 'ok' ? dash.data('ad_plan').data.slice().sort((a, b) => a.step - b.step) : [];
+    const next = rows.find((r) => r.date && r.date >= today) || rows.find((r) => !r.date);
+    node.textContent = next ? (next.date ? showDay(next.date) + ', ' : '') + (next.short || next.what) : '—';
+  });
+
+  // --- Pending posts, shown the way a post looks ---
+  dash.draw('posts', (box) => {
+    const s = stateOf(box, ['pending_posts', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'pending posts');
+    const answers = answersMap();
+    const rows = dash.data('pending_posts').data.slice().sort((a, b) => a.n - b.n);
+    box.replaceChildren(...rows.map((p) => {
+      const a = answers.get(p.id);
+      const decided = decidedOf(a);
+      const card = el('article', 'mk-post');
+      const head = el('div', 'mk-post-head');
+      head.append(el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', showDay(p.date, shortDay) + ' · ' + p.format + ' · ' + p.platforms));
+      card.append(head);
+      if (String(p.image || '').startsWith('data:image/')) {
+        const img = el('img', 'mk-post-img');
+        img.src = p.image;
+        img.alt = p.image_note || p.title;
+        img.loading = 'lazy';
+        card.append(img);
+      } else card.append(el('div', 'mk-post-none', 'Wala pang picture o video'));
+      const body = el('div', 'mk-post-body');
+      if (p.image_note) body.append(el('span', 'mk-meta', p.image_note));
+      body.append(el('p', 'mk-post-cap', p.caption), el('span', 'mk-meta', p.stage), el('span', 'mk-meta ' + (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-bad' : 'mk-warn'), sayDecided(a, decided)), buttons(p.id, p.title, decided));
+      card.append(body);
+      return card;
+    }));
+  });
+
+  // --- Messages for the team ---
+  document.querySelectorAll('#msg-form').forEach((form) => {
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const field = form.querySelector('#msg-text');
+      const send = form.querySelector('#msg-send');
+      const text = field ? field.value.trim() : '';
+      if (!text) return;
+      if (send) send.disabled = true;
+      let saved = true;
+      try {
+        const res = await sb.from('mkt_messages').insert({text});
+        if (res.error) saved = false;
+      } catch (e) { saved = false; }
+      if (saved) await loadSaved();
+      if (saved && field) field.value = '';
+      if (send) send.disabled = false;
+      flag('msg-unsaved', saved);
+    });
+  });
+
+  dash.draw('msg-list', (list) => {
+    const s = stateOf(list, ['messages']);
+    if (s !== 'ok') { list.replaceChildren(); return; }
+    const rows = dash.data('messages').data.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    list.replaceChildren(...rows.map((m) => {
+      const li = el('li', 'mk-msg');
+      const read = m.status === 'nabasa';
+      const head = el('div');
+      head.append(el('span', 'mk-meta', showStamp(m.at) + ' '), el('span', 'mk-pill ' + (read ? 'mk-ok' : 'mk-warn'), read ? 'Nabasa ng team' : 'Hindi pa nababasa'));
+      li.append(head, el('p', '', m.text));
+      if (m.reply) li.append(el('p', 'mk-meta', 'Sagot ng team: ' + m.reply));
+      return li;
+    }));
+  });
+
+  // --- Ad plan ---
+  dash.draw('ad-steps', (list) => {
+    const s = stateOf(list, ['ad_plan']);
+    if (s !== 'ok') { list.replaceChildren(el('li', s === 'error' ? 'mk-err' : 'mk-src', s === 'error' ? 'Hindi na-load ang plano ng ads.' : '—')); return; }
+    const today = manilaDay(0);
+    const rows = dash.data('ad_plan').data.slice().sort((a, b) => a.step - b.step);
+    list.replaceChildren(...rows.map((r) => {
+      const when = !r.date ? '' : r.date < today ? 'done' : r.date === today ? 'now' : '';
+      const li = el('li', 'mk-step' + (when ? ' mk-step-' + when : ''));
+      li.append(el('span', 'mk-meta', (r.date ? showDay(r.date) : 'Pagkatapos ng Observe') + (when === 'done' ? ' · tapos na' : when === 'now' ? ' · ngayon' : '')), el('span', 'mk-step-name', r.short || r.what), el('span', 'mk-meta', r.who));
+      const more = el('details');
+      more.append(el('summary', '', 'Detalye'), el('p', 'mk-detail', r.what));
+      li.append(more);
+      return li;
+    }));
+  });
+
+  // --- Team and credits ---
+  dash.draw('meters', (box) => {
+    const s = stateOf(box, ['credits']);
+    if (s !== 'ok') return notReady(box, s, 'credits');
+    box.replaceChildren(...dash.data('credits').data.map((r) => {
+      const wrap = el('div');
+      const head = el('div', 'mk-meter-head');
+      const has = r.left != null && r.total;
+      head.append(el('span', '', r.tool + ' (' + r.plan + ')'), el('span', 'mk-bar-val', has ? num(r.left) + ' / ' + num(r.total) : '—'));
+      wrap.append(head);
+      if (has) {
+        const track = el('div', 'mk-meter-track');
+        const fill = el('div', 'mk-meter-fill');
+        const share = r.left / r.total;
+        fill.style.width = (100 * share) + '%';
+        fill.style.background = share < 0.25 ? 'var(--color-bad)' : share < 0.5 ? 'var(--color-warn)' : 'var(--color-ok)';
+        track.append(fill);
+        wrap.append(track);
+      }
+      wrap.append(el('span', 'mk-meta', r.note + (r.unit ? ' · ' + r.unit : '')));
+      return wrap;
+    }));
+  });
+
+  // --- Buffer queue (live) ---
+  dash.draw('queue-msg', (node) => { node.textContent = dash.data('buffer_queue').status === 'error' ? 'Hindi na-load ang listahan mula sa Buffer.' : ''; });
+
+  dash.draw('queue-rows', (body) => {
+    const s = stateOf(body, ['buffer_queue']);
+    const rows = s === 'ok' ? dash.data('buffer_queue').data : [];
+    document.querySelectorAll('#queue-empty').forEach((p) => { p.hidden = !(s === 'ok' && rows.length === 0); });
+    body.replaceChildren(...rows.map((r) => {
+      const tr = el('tr');
+      tr.dataset.key = r.id;
+      tr.append(el('td', '', r.channel), el('td', '', r.status), el('td', '', r.dueAt ? showStamp(r.dueAt) : 'Walang schedule'), el('td', '', r.text));
+      return tr;
+    }));
+  });
+
+  store.set('decisions', []); store.set('messages', []);
+  redrawAll();
+  loadSaved();
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(redrawAll, 150); });
+};
+</script>
+</body>
+</html>
