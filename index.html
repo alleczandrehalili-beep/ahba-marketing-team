@@ -5,341 +5,534 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>AI Marketing Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Colours and fonts of the whole dashboard. Change a value here and every part that uses it follows.
+     The second block is the same list for a phone or computer set to dark mode. */
   :root {
     color-scheme: light dark;
-    --color-fg: #1c1b19; --color-fg-muted: #6b6861; --color-bg: #faf9f6; --color-panel: #ffffff; --color-border-line: #e2dfd8;
-    --color-ok: #1a7f4b; --color-warn: #b26a00; --color-bad: #c0392b;
-    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-anthropic-serif: Georgia, "Times New Roman", serif;
-    --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 18px; --cds-font-size-title: 26px; --cds-font-weight-medium: 600;
+    --color-fg: #0e1b33; --color-fg-muted: #56657f; --color-bg: #eef3fa; --color-panel: #ffffff; --color-border-line: #d5dfee;
+    --color-ok: #0b7a50; --on-ok: #ffffff; --color-warn: #9a5700; --color-bad: #c9342f;
+    --mk-navy: #0b2a5b; --mk-blue: #1767e0; --mk-green: #19b47a; --mk-tint: #e6eefc; --mk-ink: #1450b8; --mk-warn-tint: #fdf0d9; --mk-bad-tint: #fdecea; --mk-bar: #1767e0; --mk-bar-soft: #6496ea;
+    --font-anthropic-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-display: "Gabarito", "Instrument Sans", system-ui, sans-serif; --font-anthropic-serif: var(--font-display);
+    --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
     --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-radius: 8px;
-    --cds-chart-muted: #b9b5ac; --cds-chart-grid: #ece9e2; --cds-chart-axis: #b9b5ac; --cds-text-secondary: #6b6861;
-    --cds-surface-popover: #ffffff; --cds-border: #e2dfd8; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.14); --cds-ease-out: ease-in-out;
+    --cds-chart-muted: #b3c0d6; --cds-chart-grid: #e3eaf5; --cds-chart-axis: #b3c0d6; --cds-text-secondary: #56657f;
+    --cds-surface-popover: #ffffff; --cds-border: #d5dfee; --cds-shadow-popover: 0 6px 20px rgba(11, 42, 91, .18); --cds-ease-out: ease-in-out;
+    --page-pad: 16px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --color-fg: #f2f0ea; --color-fg-muted: #a5a199; --color-bg: #121211; --color-panel: #1c1c1a; --color-border-line: #33322f;
-      --color-ok: #4cc38a; --color-warn: #e0a030; --color-bad: #ff8577;
-      --cds-chart-muted: #5c5a55; --cds-chart-grid: #2a2927; --cds-chart-axis: #5c5a55; --cds-text-secondary: #a5a199;
-      --cds-surface-popover: #262624; --cds-border: #3a3936; --cds-shadow-popover: 0 4px 16px rgba(0,0,0,.5);
+      --color-fg: #eaf0fb; --color-fg-muted: #9fb0cc; --color-bg: #071226; --color-panel: #0e1f40; --color-border-line: #223a66;
+      --color-ok: #3ad29a; --on-ok: #05261a; --color-warn: #f2b446; --color-bad: #ff8a7e;
+      --mk-navy: #2a5fc0; --mk-tint: #16305f; --mk-ink: #a9c8ff; --mk-warn-tint: #3a2b0c; --mk-bad-tint: #3b1513; --mk-bar: #5aa2ff; --mk-bar-soft: #2f5fae;
+      --cds-chart-muted: #4b618a; --cds-chart-grid: #182c52; --cds-chart-axis: #4b618a; --cds-text-secondary: #9fb0cc;
+      --cds-surface-popover: #132a55; --cds-border: #223a66; --cds-shadow-popover: 0 6px 20px rgba(0, 0, 0, .5);
     }
   }
+  @media (min-width: 700px) { :root { --page-pad: 28px; } }
   html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
   [hidden] { display: none !important; }
   .dash-skeleton { opacity: .45; }
-  .st-page { max-width: 1400px; margin: 0 auto; padding: 20px 16px 60px; }
-  .st-bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 8px; color: var(--color-fg-muted); font-size: 12px; }
-  .st-login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
-  .st-box { width: 100%; max-width: 340px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
-  .st-box h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 24px; margin: 0; }
-  .st-box p { margin: 0; color: var(--color-fg-muted); font-size: 12px; }
-  .st-box label { font-size: 12px; color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 4px; }
-  .st-in { font: inherit; font-size: 16px; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 8px; padding: 10px 12px; }
-  .st-go { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 8px; padding: 11px 12px; background: var(--color-fg); color: var(--color-bg); }
+  .st-page { max-width: 1320px; margin: 0 auto; padding: 0 var(--page-pad) 64px; }
+  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 16px 0 6px; }
+  .st-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  /* The AHBA logo: a copy of the owner's logo with only the black background taken out. To change it, replace site/ahba-logo.png. */
+  .st-logo { flex: none; display: block; height: 48px; width: auto; }
+  @media (min-width: 700px) { .st-logo { height: 68px; } }
+  .st-name { font-family: var(--font-display); font-weight: 700; font-size: 19px; line-height: 1.15; }
+  .st-of { color: var(--color-fg-muted); font-size: 12.5px; }
+  @media (max-width: 699px) { .st-name { font-size: 17px; white-space: nowrap; } }
+  .st-bar { flex: none; display: flex; align-items: center; gap: 12px; color: var(--color-fg-muted); font-size: 12.5px; }
+  .st-out { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 7px 14px; }
+  .st-login { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; background: radial-gradient(120% 80% at 50% 0%, #1c52ad 0%, #0b2a5b 55%, #081f47 100%); }
+  .st-login-logo { display: block; width: min(280px, 72vw); height: auto; margin-bottom: 18px; }
+  .st-box { position: relative; width: 100%; max-width: 360px; box-sizing: border-box; background: var(--color-panel); border-radius: 20px; padding: 30px 26px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(3, 14, 36, .45); }
+  .st-box::before { content: ""; position: absolute; left: 26px; right: 26px; top: 0; height: 4px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #1767e0, #19b47a); }
+  .st-box h1 { font-family: var(--font-display); font-weight: 700; font-size: 28px; line-height: 1.1; margin: 0; }
+  .st-box p { margin: 0; color: var(--color-fg-muted); font-size: 13px; }
+  .st-box label { font-size: 13px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  .st-in { font: inherit; font-size: 16px; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 11px 12px; }
+  .st-go { font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; border: 0; border-radius: 999px; padding: 12px 14px; background: var(--mk-blue); color: #fff; }
   .st-go:disabled { opacity: .5; cursor: default; }
-  .st-in:focus-visible, .st-go:focus-visible, .st-out:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .st-in:focus-visible, .st-go:focus-visible, .st-out:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
   .st-err { color: var(--color-bad) !important; min-height: 1.2em; }
-  .st-out { font: inherit; font-size: 12px; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 8px; padding: 6px 12px; }
 </style>
 <style>
-  /* Layout idea: one screen of cards on a 12-column grid. Numbers on top, charts in the middle, things to act on and reference below. */
-  .mk { container-type: inline-size; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
-  .mk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
-  .mk-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
-  .mk-lede { margin: 0; color: var(--color-fg-muted); }
-  .mk-grid { display: grid; grid-template-columns: 1fr; gap: var(--cds-gap-md); }
-  .mk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
-  .mk-h { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
-  .mk-src { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .mk-err { margin: 0; color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  /* Layout idea: tabs on top and one panel at a time. Overview is the office stage plus a few numbers that open the other tabs;
+     every other tab is the detailed report of one subject. Colours and fonts are the variables set in site-build/shell.html. */
+  .mk { container-type: inline-size; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.5; }
+  :where(.mk) :where(h1, h2, h3, p, ul, ol) { margin: 0; }
+  .mk-src, .mk-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .mk-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
   .mk-err:empty { display: none; }
-  .mk-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .mk-pill { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: 0 var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
   .mk-ok { color: var(--color-ok); }
   .mk-warn { color: var(--color-warn); }
   .mk-bad { color: var(--color-bad); }
+  .mk-pill { display: inline-flex; align-items: center; border: 1px solid currentColor; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .mk-chip { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; background: var(--mk-tint); color: var(--mk-ink); }
+  .mk-chip-warn { background: var(--mk-warn-tint); color: var(--color-warn); }
+  .mk-chip-date { background: var(--mk-navy); color: #fff; }
 
-  .mk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr)); gap: var(--cds-gap-md); }
-  .mk-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
-  .mk-tile-act { border-top: 3px solid var(--color-warn); }
-  .mk-k { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .mk-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; min-height: 1.2em; }
+  /* Tabs. Change the list of tabs in the <nav> below; each button opens the panel with the same name. */
+  .mk-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--color-bg); border-bottom: 1px solid var(--color-border-line); margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); }
+  .mk-tabs::-webkit-scrollbar { display: none; }
+  .mk-tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; color: var(--color-fg-muted); background: none; border: 0; padding: 14px 14px 13px; cursor: pointer; white-space: nowrap; }
+  .mk-tab:hover { color: var(--color-fg); }
+  .mk-tab[aria-selected="true"] { color: var(--color-fg); }
+  .mk-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--mk-blue), var(--mk-green)); }
+  .mk-count { min-width: 1.5em; padding: 1px 7px; border-radius: 999px; background: var(--mk-warn-tint); color: var(--color-warn); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
+  .mk-tab:focus-visible, .mk-btn:focus-visible, .mk-more:focus-visible, .mk-tile:focus-visible, .mk-chip-btn:focus-visible, .mk-text:focus-visible, .mk summary:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
 
-  .mk-chart { position: relative; min-height: 190px; }
-  .mk-chart svg { display: block; max-width: 100%; }
-  .mk-chart text { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
-  .mk-tick { fill: var(--cds-text-secondary); }
-  .mk-val { fill: var(--color-fg); }
-  .mk-axis { stroke: var(--cds-chart-axis); }
-  .mk-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; }
+  .mk-panel { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; }
+  .mk-head { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+  .mk-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 3.6cqi, 36px); line-height: 1.12; letter-spacing: -0.01em; }
+  .mk-lede { color: var(--color-fg-muted); max-width: 70ch; }
+  .mk-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .mk-h { font-family: var(--font-display); font-size: 18px; font-weight: 700; line-height: 1.25; }
+  .mk-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .mk-card-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
 
-  .mk-bars { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 6em; }
-  .mk-bar-row { display: grid; grid-template-columns: minmax(6em, 42%) 1fr; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
-  .mk-bar-track { display: flex; align-items: center; gap: var(--cds-gap-sm); min-width: 0; }
-  .mk-bar { height: 1.1em; border-radius: 3px; min-width: 2px; flex: none; }
-  .mk-bar-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
-
-  .mk-scroll { overflow-x: auto; }
-  .mk-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); }
-  .mk-table th, .mk-table td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-md) var(--cds-pad-xs) 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
-  .mk-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
-  .mk-table .mk-num { text-align: right; }
-
-  .mk-items { display: flex; flex-direction: column; min-height: 4em; }
-  .mk-item { display: grid; grid-template-columns: 1fr auto; gap: var(--cds-gap-xs) var(--cds-gap-md); align-items: center; padding: var(--cds-pad-sm) 0 var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); border-left: 3px solid var(--color-warn); }
-  .mk-item-approve { border-left-color: var(--color-ok); }
-  .mk-item-reject { border-left-color: var(--color-bad); }
-  .mk-item-title { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
-  .mk-item details { grid-column: 1 / -1; }
-  .mk-item summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
-  .mk-detail { margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-caption); max-width: 70ch; }
-  .mk-draft { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 0; padding: var(--cds-pad-md); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); max-height: 22em; overflow-y: auto; }
-  .mk-actions { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); align-items: center; justify-content: flex-end; }
-  .mk-btn { font: inherit; font-size: var(--cds-font-size-caption); cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); min-height: 2.2em; }
-  .mk-btn:hover { border-color: var(--color-fg-muted); }
-  .mk-btn:focus-visible, .mk-text:focus-visible, .mk summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
-  .mk-btn:disabled { opacity: .5; cursor: default; }
-  .mk-btn-yes { border-color: var(--color-ok); color: var(--color-ok); }
-  .mk-btn-no { border-color: var(--color-bad); color: var(--color-bad); }
-  .mk-split { display: flex; height: .6em; border-radius: 999px; overflow: hidden; background: var(--color-border-line); }
-  .mk-split span { display: block; height: 100%; }
-
-  .mk-form { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .mk-text { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); resize: vertical; width: 100%; box-sizing: border-box; }
-  .mk-form .mk-btn { align-self: flex-start; }
-  .mk-msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
-  .mk-msg { border-left: 2px solid var(--color-border-line); padding-left: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); }
-  .mk-msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-  .mk-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: var(--cds-gap-sm); min-height: 5em; }
-  .mk-step { border-top: 3px solid var(--color-border-line); padding-top: var(--cds-pad-sm); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
-  .mk-step-done { border-top-color: var(--color-ok); }
-  .mk-step-now { border-top-color: var(--color-warn); }
-  .mk-step-name { font-weight: var(--cds-font-weight-medium); }
-  .mk-step details { font-size: var(--cds-font-size-caption); }
-  .mk-step summary { cursor: pointer; color: var(--color-fg-muted); }
-
-  .mk-agents { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5em, 1fr)); gap: var(--cds-gap-sm); min-height: 6em; }
-  .mk-agent { border: 1px solid var(--color-border-line); border-left: 3px solid var(--color-ok); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; flex-direction: column; min-width: 0; }
-  .mk-agent-off { border-left-color: var(--color-warn); border-style: dashed; border-left-style: solid; }
-  .mk-agent-name { font-weight: var(--cds-font-weight-medium); }
-
-  .mk-meters { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 6em; }
-  .mk-meter-head { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
-  .mk-meter-track { height: .6em; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
-  .mk-meter-fill { height: 100%; border-radius: 999px; }
-
-  .mk-office { position: relative; min-height: 300px; display: flex; justify-content: center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-  .mk-rot { justify-content: flex-start; }
-  .mk-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
-  .mk-key { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
-  .mk-dot { width: .8em; height: .8em; border-radius: 50%; display: inline-block; }
+  /* Overview: the stage. The office stands on a deep blue floor; the selected agent's report sits beside it. */
+  .mk-stage { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 24px 14px 16px; border-radius: 22px; color: #fff; background: radial-gradient(120% 85% at 28% 0%, #1c52ad 0%, #0b2a5b 56%, #081f47 100%); }
+  .mk-stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--mk-blue), var(--mk-green)); }
+  .mk-stage-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .mk-brief { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 4.6cqi, 42px); line-height: 1.1; letter-spacing: -0.015em; max-width: 21ch; text-wrap: balance; }
+  .mk-brief-next { font-size: 16px; color: #d3e2ff; max-width: 48ch; }
+  .mk-stage-note { font-size: 13px; color: #a9c3ee; }
+  .mk-office { --color-bg: #15418a; --color-panel: #eef4ff; --color-border-line: #7c9fda; --cds-chart-grid: rgba(255, 255, 255, .14); --color-fg: #fff; --color-fg-muted: #c5d6f3; --mk-slab: #071a3d;
+    position: relative; min-height: 200px; display: flex; justify-content: center; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .mk-office:active { cursor: grabbing; }
   .mk-office svg { display: block; max-width: 100%; }
   .mk-office text { font-family: var(--font-anthropic-sans); font-size: 12px; }
+  .mk-stage-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .mk-rot { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mk-rot .mk-btn { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .3); color: #fff; }
+  .mk-rot .mk-btn:hover { background: rgba(255, 255, 255, .2); border-color: #fff; }
+  .mk-rot .mk-btn:focus-visible { outline-color: #fff; }
+  .mk-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: #c5d6f3; }
+  .mk-key { display: inline-flex; align-items: center; gap: 6px; }
+  .mk-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .mk-fig { cursor: pointer; outline: none; }
   .mk-fig:focus-visible .mk-ring, .mk-fig:hover .mk-ring { opacity: 1; }
   .mk-ring { fill: none; stroke: var(--color-fg); stroke-width: 2; opacity: 0; }
   .mk-fig-on .mk-ring { opacity: 1; }
   .mk-lab-bg { fill: var(--color-fg); }
-  .mk-lab { fill: var(--color-bg); font-weight: var(--cds-font-weight-medium); }
-  .mk-badge { fill: var(--color-bad); }
-  .mk-badge-t { fill: #fff; font-weight: var(--cds-font-weight-medium); }
+  .mk-lab { fill: var(--color-bg); font-weight: 600; }
+  .mk-badge { fill: #e5484d; }
+  .mk-badge-t { fill: #fff; font-weight: 700; }
   @media (prefers-reduced-motion: no-preference) {
     .mk-bob { animation: mk-bob 3.2s var(--cds-ease-out) infinite alternate; }
     @keyframes mk-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
   }
-  .mk-chat { display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-height: 5em; }
-  .mk-bubble { margin: 0; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); border-top-left-radius: 0; padding: var(--cds-pad-md); max-width: 60ch; }
-  .mk-sum { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
-  .mk-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5em, 1fr)); gap: var(--cds-gap-md); min-height: 10em; }
-  .mk-post { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
-  .mk-post-head { display: flex; flex-direction: column; padding: var(--cds-pad-sm) var(--cds-pad-md); }
-  .mk-post-title { margin: 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
-  .mk-post-img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
-  .mk-post-none { aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--cds-pad-md); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); border-top: 1px dashed var(--color-border-line); border-bottom: 1px dashed var(--color-border-line); background: var(--color-panel); }
-  .mk-post-body { padding: var(--cds-pad-sm) var(--cds-pad-md) var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); flex: 1; }
-  .mk-post-cap { margin: 0; font-size: var(--cds-font-size-caption); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 7.5em; overflow-y: auto; }
-  .mk-post .mk-actions { justify-content: flex-start; margin-top: auto; }
+  .mk-agent { background: var(--color-panel); color: var(--color-fg); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; align-self: start; }
+  .mk-agent-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .mk-agent-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .mk-agent-job { flex-basis: 100%; color: var(--color-fg-muted); font-size: 13px; }
+  .mk-sub { font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .mk-agent .mk-item { grid-template-columns: minmax(0, 1fr); }
+  .mk-agent .mk-actions { justify-content: flex-start; }
+  .mk-chat { display: flex; flex-direction: column; gap: 6px; }
+  .mk-bubble { background: var(--mk-tint); border-radius: 4px 16px 16px 16px; padding: 14px 16px; max-width: 72ch; }
 
-  @container (min-width: 640px) {
-    .mk-grid { grid-template-columns: repeat(2, 1fr); }
+  /* Overview: the numbers. Each one is a button that opens its tab. */
+  .mk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5em, 1fr)); gap: 12px; }
+  .mk-tile { font: inherit; text-align: left; color: inherit; cursor: pointer; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .mk-tile:hover { border-color: var(--mk-blue); }
+  .mk-tile-act { background: var(--mk-warn-tint); border-color: transparent; }
+  .mk-tile-act .mk-v { color: var(--color-warn); }
+  .mk-k { color: var(--color-fg-muted); font-size: 13px; font-weight: 500; }
+  .mk-v { font-family: var(--font-display); font-weight: 700; font-size: 32px; line-height: 1.15; font-variant-numeric: tabular-nums; min-height: 1.15em; }
+  .mk-v-text { font-size: 17px; line-height: 1.25; padding: 4px 0 6px; }
+  .mk-tile-more { margin-top: auto; padding-top: 6px; color: var(--mk-ink); font-size: 12.5px; font-weight: 600; }
+  .mk-next { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .mk-next .mk-post-img { border-radius: 10px; }
+  .mk-next-when { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .mk-next-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Results: numbers that are not buttons, and the charts. */
+  .mk-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; overflow: hidden; }
+  .mk-kpi { padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--color-border-line); border-bottom: 1px solid var(--color-border-line); margin: 0 -1px -1px 0; }
+  .mk-chart { position: relative; min-height: 200px; }
+  .mk-chart svg { display: block; max-width: 100%; }
+  .mk-chart text { font-family: var(--font-anthropic-sans); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .mk-tick { fill: var(--cds-text-secondary); }
+  .mk-val { fill: var(--color-fg); font-weight: 600; }
+  .mk-axis { stroke: var(--cds-chart-axis); }
+  .mk-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; z-index: 2; }
+  .mk-bars { display: flex; flex-direction: column; gap: 10px; min-height: 6em; }
+  .mk-bar-row { display: grid; grid-template-columns: minmax(6em, 40%) minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; }
+  .mk-bar-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .mk-bar { height: 14px; border-radius: 7px; min-width: 3px; flex: none; }
+  .mk-bar-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mk-scroll { overflow-x: auto; }
+  .mk-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+  .mk-table th, .mk-table td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .mk-table th { color: var(--color-fg-muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .mk-table tr:last-child td { border-bottom: 0; }
+  .mk-table .mk-num { text-align: right; padding-right: 0; padding-left: 14px; }
+  .mk-table .mk-cell-text { min-width: 13em; }
+
+  /* For approval: items with Approve and Reject. The bar on the left shows the answer: amber none yet, green approved, red rejected. */
+  .mk-split-row { display: flex; flex-direction: column; gap: 6px; }
+  .mk-split { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--color-border-line); }
+  .mk-split span { display: block; height: 100%; }
+  .mk-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mk-chip-btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 6px 14px; min-height: 36px; }
+  .mk-chip-btn[aria-pressed="true"] { background: var(--mk-navy); border-color: var(--mk-navy); color: #fff; }
+  .mk-chip-who { background: var(--mk-tint); border-color: transparent; color: var(--mk-ink); }
+  .mk-items > .mk-link { margin-top: 10px; }
+  .mk-items { display: flex; flex-direction: column; min-height: 3em; }
+  .mk-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 14px 0 14px 16px; border-top: 1px solid var(--color-border-line); }
+  .mk-item:first-child { border-top: 0; }
+  .mk-item::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 4px; background: var(--color-warn); }
+  .mk-item-approve::before { background: var(--color-ok); }
+  .mk-item-reject::before { background: var(--color-bad); }
+  .mk-item-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .mk-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
+  .mk-item details { grid-column: 1 / -1; }
+  .mk-item summary, .mk-member summary { cursor: pointer; color: var(--mk-ink); font-size: 13px; font-weight: 600; }
+  .mk-detail { margin-top: 6px; font-size: 13px; max-width: 72ch; }
+  .mk-draft { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-anthropic-sans); font-size: 13px; margin: 8px 0 0; padding: 14px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; max-height: 24em; overflow-y: auto; }
+  .mk-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+  .mk-btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 6px 14px; min-height: 36px; }
+  .mk-btn:hover { border-color: var(--color-fg-muted); }
+  .mk-btn:disabled { opacity: .5; cursor: default; }
+  .mk-btn-yes { background: var(--color-ok); border-color: var(--color-ok); color: var(--on-ok); }
+  .mk-btn-yes:hover { border-color: var(--color-ok); filter: brightness(1.08); }
+  .mk-btn-no { border-color: var(--color-bad); color: var(--color-bad); }
+  .mk-btn-no:hover { border-color: var(--color-bad); background: var(--mk-bad-tint); }
+  .mk-link { align-self: flex-start; }
+
+  /* Posts: each pending post is drawn the way a post looks. */
+  .mk-posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(15em, 1fr)); gap: 14px; align-items: start; min-height: 8em; }
+  .mk-post { border: 1px solid var(--color-border-line); border-radius: 14px; background: var(--color-panel); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .mk-post-head { display: flex; flex-direction: column; gap: 4px; padding: 14px 14px 10px; }
+  .mk-post-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mk-post-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .mk-post-img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  .mk-post-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .mk-post-cap { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+  .mk-post-cap.mk-open { display: block; }
+  .mk-more { align-self: flex-start; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--mk-ink); background: none; border: 0; padding: 0; cursor: pointer; }
+  .mk-post-stage { font-size: 12.5px; font-weight: 600; }
+  .mk-post .mk-actions { justify-content: flex-start; margin-top: auto; padding-top: 6px; }
+
+  /* Team: one card per agent, with the latest report. */
+  .mk-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(19em, 1fr)); gap: 14px; min-height: 8em; }
+  .mk-member { background: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 4px solid var(--agent, var(--color-border-line)); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .mk-member-head { display: flex; gap: 12px; align-items: center; }
+  .mk-member-name { font-family: var(--font-display); font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .mk-face { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--agent, var(--color-border-line)); box-shadow: inset -6px -7px 10px rgba(0, 0, 0, .2), inset 5px 5px 8px rgba(255, 255, 255, .45); }
+  .mk-face::before, .mk-face::after { content: ""; position: absolute; top: 16px; width: 5px; height: 6px; border-radius: 50%; background: #14181f; }
+  .mk-face::before { left: 11px; }
+  .mk-face::after { right: 11px; }
+  .mk-member .mk-bubble { font-size: 13.5px; }
+  .mk-member .mk-btn { align-self: flex-start; margin-top: auto; }
+
+  /* Ads: the plan is a sequence, so its steps are numbered and joined by a line. */
+  .mk-steps { list-style: none; padding: 0; display: flex; flex-direction: column; min-height: 5em; }
+  .mk-step { position: relative; padding: 2px 0 22px 46px; display: flex; flex-direction: column; gap: 4px; }
+  .mk-step::before { content: ""; position: absolute; left: 15px; top: 34px; bottom: 2px; width: 2px; background: var(--color-border-line); }
+  .mk-step:last-child { padding-bottom: 0; }
+  .mk-step:last-child::before { display: none; }
+  .mk-step-n { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; background: var(--mk-tint); color: var(--mk-ink); }
+  .mk-step-done .mk-step-n { background: var(--color-ok); color: var(--on-ok); }
+  .mk-step-now .mk-step-n { background: var(--mk-navy); color: #fff; }
+  .mk-step-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 32px; }
+  .mk-step-name { font-size: 16px; font-weight: 600; line-height: 1.3; }
+  .mk-step .mk-detail { margin-top: 0; }
+
+  /* Tools: how much of each tool's credits is left. */
+  .mk-meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(17em, 1fr)); gap: 14px; min-height: 6em; }
+  .mk-meter { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .mk-meter-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .mk-meter-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+  .mk-meter-val { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .mk-meter-track { height: 10px; border-radius: 999px; background: var(--color-border-line); overflow: hidden; }
+  .mk-meter-fill { height: 100%; border-radius: 999px; }
+
+  /* Messages for the team. */
+  .mk-form { display: flex; flex-direction: column; gap: 8px; }
+  .mk-text { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 12px; resize: vertical; width: 100%; box-sizing: border-box; }
+  .mk-form .mk-btn { align-self: flex-start; background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; padding: 8px 18px; }
+  .mk-msgs { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .mk-msg { border-left: 3px solid var(--color-border-line); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
+  .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  @container (min-width: 700px) {
+    .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mk-wide { grid-column: 1 / -1; }
+    .mk-stage { padding: 30px 26px 22px; }
   }
   @container (min-width: 1000px) {
-    .mk-grid { grid-template-columns: repeat(12, 1fr); }
+    .mk-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
     .mk-c4 { grid-column: span 4; } .mk-c5 { grid-column: span 5; } .mk-c6 { grid-column: span 6; }
     .mk-c7 { grid-column: span 7; } .mk-c8 { grid-column: span 8; } .mk-wide, .mk-c12 { grid-column: 1 / -1; }
+    .mk-stage { grid-template-columns: minmax(0, 1fr) 360px; padding: 34px 30px 26px; }
+    .mk-agent { max-height: 640px; overflow-y: auto; }
   }
 </style>
 </head>
 <body>
 <div class="st-login" id="st-login" hidden>
+  <img class="st-login-logo" src="ahba-logo.png" width="540" height="340" alt="AHBA Development">
   <form class="st-box" id="st-form" autocomplete="on">
     <h1>AI Marketing Team</h1>
-    <p>SKY TruFiber by AHBA Development. Para sa owner lang. Gamitin ang console account mo.</p>
+    <p>SKY TruFiber by AHBA Development. For the owner only. Use your console account.</p>
     <label>Username<input class="st-in" id="st-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label>Password<input class="st-in" id="st-pass" name="password" type="password" autocomplete="current-password" required></label>
-    <button class="st-go" id="st-go" type="submit">Mag-login</button>
+    <button class="st-go" id="st-go" type="submit">Log in</button>
     <p class="st-err" id="st-err" role="alert"></p>
   </form>
 </div>
 <div class="st-page" id="st-app" hidden>
-  <div class="st-bar"><span id="st-who"></span><button class="st-out" id="st-out" type="button">Mag-logout</button></div>
-<div class="mk">
-  <header class="mk-top" id="top">
-    <h1 class="mk-title">AI Marketing Team</h1>
-    <p class="mk-lede">SKY TruFiber by AHBA Development · Buffer numbers, <span data-draw="win">—</span></p>
+  <header class="st-top">
+    <div class="st-brand"><img class="st-logo" src="ahba-logo.png" width="540" height="340" alt="AHBA Development"><div><div class="st-name">AI Marketing Team</div><div class="st-of">SKY TruFiber by AHBA Development</div></div></div>
+    <div class="st-bar"><span id="st-who"></span><button class="st-out" id="st-out" type="button">Mag-logout</button></div>
   </header>
+<div class="mk">
+  <nav class="mk-tabs" id="tabs" role="tablist" aria-label="Mga bahagi ng dashboard">
+    <button class="mk-tab" type="button" role="tab" id="t-overview" data-tab="overview" aria-controls="tab-overview">Overview</button>
+    <button class="mk-tab" type="button" role="tab" id="t-approval" data-tab="approval" aria-controls="tab-approval">For approval <span class="mk-count" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span></button>
+    <button class="mk-tab" type="button" role="tab" id="t-posts" data-tab="posts" aria-controls="tab-posts">Posts</button>
+    <button class="mk-tab" type="button" role="tab" id="t-results" data-tab="results" aria-controls="tab-results">Results</button>
+    <button class="mk-tab" type="button" role="tab" id="t-team" data-tab="team" aria-controls="tab-team">Team</button>
+    <button class="mk-tab" type="button" role="tab" id="t-ads" data-tab="ads" aria-controls="tab-ads">Ads</button>
+    <button class="mk-tab" type="button" role="tab" id="t-tools" data-tab="tools" aria-controls="tab-tools">Tools</button>
+    <button class="mk-tab" type="button" role="tab" id="t-messages" data-tab="messages" aria-controls="tab-messages">Mensahe</button>
+  </nav>
 
-  <div class="mk-tiles" id="numbers">
-    <div class="mk-tile mk-tile-act" id="tile-waiting"><span class="mk-k">Naghihintay ng yes mo</span><span class="mk-v" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span></div>
-    <div class="mk-tile" id="tile-posts" data-embeddable><span class="mk-k">Posts</span><span class="mk-v dash-skeleton" data-draw="m-postCount" data-source="buffer_all" data-field="value" data-where="type=postCount">—</span></div>
-    <div class="mk-tile" id="tile-reach" data-embeddable><span class="mk-k">Reach</span><span class="mk-v dash-skeleton" data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</span></div>
-    <div class="mk-tile" id="tile-reactions"><span class="mk-k">Reactions</span><span class="mk-v dash-skeleton" data-draw="m-reactions" data-source="buffer_all" data-field="value" data-where="type=reactions">—</span></div>
-    <div class="mk-tile" id="tile-comments"><span class="mk-k">Comments</span><span class="mk-v dash-skeleton" data-draw="m-comments" data-source="buffer_all" data-field="value" data-where="type=comments">—</span></div>
-    <div class="mk-tile" id="tile-shares"><span class="mk-k">Shares</span><span class="mk-v dash-skeleton" data-draw="m-shares" data-source="buffer_all" data-field="value" data-where="type=shares">—</span></div>
-    <div class="mk-tile" id="tile-eng"><span class="mk-k">Engagement rate</span><span class="mk-v dash-skeleton" data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</span></div>
-    <div class="mk-tile" id="tile-agents"><span class="mk-k">Agents na built</span><span class="mk-v"><span data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</span> / <span data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</span></span></div>
-  </div>
-  <p class="mk-err" data-draw="res-msg"></p>
-
-  <div class="mk-grid" id="office-row">
-    <section class="mk-card mk-c8" id="office">
-      <h2 class="mk-h">Virtual office ng team</h2>
-      <p class="mk-src">I-drag ang office para umikot. Pindutin ang isang tao para sa report niya at mga for approval niya. Pulang bilog: may naghihintay ng yes mo. Putol-putol na linya: hindi pa built.</p>
-      <div class="mk-actions mk-rot">
-        <button class="mk-btn" type="button" id="rot-left">Ikot pakaliwa</button>
-        <button class="mk-btn" type="button" id="rot-right">Ikot pakanan</button>
-        <button class="mk-btn" type="button" id="rot-reset">Balik sa simula</button>
+  <!-- OVERVIEW: the main page. Short on purpose; the details are in the other tabs. -->
+  <section class="mk-panel" id="tab-overview" role="tabpanel" aria-labelledby="t-overview">
+    <div class="mk-stage">
+      <div class="mk-stage-main">
+        <h1 class="mk-brief" data-draw="brief" data-source="waiting decisions">—</h1>
+        <p class="mk-brief-next" data-draw="brief-next" data-source="buffer_queue">—</p>
+        <div class="mk-office" data-draw="office" data-source="team waiting decisions"></div>
+        <div class="mk-stage-foot">
+          <div class="mk-rot">
+            <button class="mk-btn" type="button" id="rot-left">Ikot pakaliwa</button>
+            <button class="mk-btn" type="button" id="rot-right">Ikot pakanan</button>
+            <button class="mk-btn" type="button" id="rot-reset">Balik sa simula</button>
+          </div>
+          <div class="mk-legend" id="legend">
+            <span class="mk-key"><i class="mk-dot" data-group="0"></i>Plano at sulat</span>
+            <span class="mk-key"><i class="mk-dot" data-group="1"></i>Pictures at video</span>
+            <span class="mk-key"><i class="mk-dot" data-group="2"></i>Post at community</span>
+            <span class="mk-key"><i class="mk-dot" data-group="3"></i>Ads at results</span>
+            <span class="mk-key"><i class="mk-dot" data-group="4"></i>Director</span>
+          </div>
+        </div>
+        <p class="mk-stage-note">Pindutin ang isang agent para sa report niya. I-drag ang office para umikot. Pulang bilog: may naghihintay ng yes mo.</p>
       </div>
-      <div class="mk-legend" id="legend">
-        <span class="mk-key"><i class="mk-dot" data-group="0"></i>Plano at sulat</span>
-        <span class="mk-key"><i class="mk-dot" data-group="1"></i>Pictures at video</span>
-        <span class="mk-key"><i class="mk-dot" data-group="2"></i>Post at community</span>
-        <span class="mk-key"><i class="mk-dot" data-group="3"></i>Ads at results</span>
-        <span class="mk-key"><i class="mk-dot" data-group="4"></i>Director</span>
+      <aside class="mk-agent" id="agent" aria-live="polite">
+        <h2 class="mk-agent-name" data-draw="agent-name" data-source="team">—</h2>
+        <div class="mk-agent-meta" data-draw="agent-meta" data-source="team">—</div>
+        <div class="mk-chat" data-draw="agent-report" data-source="agent_reports"></div>
+        <h3 class="mk-sub">For approval mula sa kanya</h3>
+        <div class="mk-items" data-draw="agent-items" data-source="waiting decisions"></div>
+      </aside>
+    </div>
+
+    <div class="mk-tiles" id="numbers">
+      <button class="mk-tile mk-tile-act" type="button" data-go="approval"><span class="mk-k">Naghihintay ng yes mo</span><span class="mk-v" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span><span class="mk-tile-more">Buksan ang listahan</span></button>
+      <button class="mk-tile" type="button" data-go="posts"><span class="mk-k">Pending posts</span><span class="mk-v" data-draw="n-pending" data-source="pending_posts">—</span><span class="mk-meta" data-draw="sched-note" data-source="buffer_queue">—</span><span class="mk-tile-more">Tingnan ang posts</span></button>
+      <button class="mk-tile" type="button" data-go="results"><span class="mk-k">Reach, huling 28 days</span><span class="mk-v dash-skeleton" data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</span><span class="mk-tile-more">Tingnan ang results</span></button>
+      <button class="mk-tile" type="button" data-go="results"><span class="mk-k">Engagement rate</span><span class="mk-v dash-skeleton" data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</span><span class="mk-tile-more">Tingnan ang results</span></button>
+      <button class="mk-tile" type="button" data-go="team"><span class="mk-k">Agents na built</span><span class="mk-v"><span data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</span> / <span data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</span></span><span class="mk-tile-more">Tingnan ang team</span></button>
+      <button class="mk-tile" type="button" data-go="ads"><span class="mk-k">Susunod sa ads</span><span class="mk-v mk-v-text" data-draw="next-step" data-source="ad_plan">—</span><span class="mk-meta">Wala pang ad at wala pang gastos</span><span class="mk-tile-more">Tingnan ang plano</span></button>
+    </div>
+    <p class="mk-err" data-draw="res-msg"></p>
+
+    <div class="mk-grid">
+      <section class="mk-card mk-c7">
+        <h2 class="mk-h">Unahin mo</h2>
+        <div class="mk-items" data-draw="first-items" data-source="waiting decisions"></div>
+        <button class="mk-btn mk-link" type="button" data-go="approval">Tingnan lahat ng for approval</button>
+      </section>
+      <div class="mk-stack mk-c5">
+        <section class="mk-card">
+          <h2 class="mk-h">Susunod na lalabas</h2>
+          <div data-draw="next-post" data-source="buffer_queue pending_posts"></div>
+          <button class="mk-btn mk-link" type="button" data-go="posts">Tingnan lahat ng posts</button>
+        </section>
+        <section class="mk-card">
+          <h2 class="mk-h">Report ni Chief (Marketing Director)</h2>
+          <div class="mk-chat" data-draw="agent-note" data-agent="Chief" data-source="agent_reports"></div>
+        </section>
       </div>
-      <div class="mk-office" data-draw="office" data-source="team waiting decisions"></div>
-    </section>
+    </div>
+  </section>
 
-    <section class="mk-card mk-c4" id="agent">
-      <h2 class="mk-h" data-draw="agent-name" data-source="team">—</h2>
-      <p class="mk-src" data-draw="agent-meta" data-source="team">—</p>
-      <div class="mk-chat" data-draw="agent-report" data-source="agent_reports"></div>
-      <h3 class="mk-k">For approval mula sa kanya</h3>
-      <div class="mk-items" data-draw="agent-items" data-source="waiting decisions"></div>
-    </section>
-
-    <section class="mk-card mk-wide" id="summary">
-      <h2 class="mk-h">Executive summary</h2>
-      <ul class="mk-sum">
-        <li><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> item ang naghihintay ng yes mo; <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo at <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang rejected.</li>
-        <li>Sa huling 28 days, <b data-draw="m-postCount" data-source="buffer_all" data-field="value" data-where="type=postCount">—</b> posts ang lumabas sa tatlong pages, reach <b data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</b>, engagement rate <b data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</b>.</li>
-        <li>Pinakamalakas na klase ng post sa Facebook: <b data-draw="best-kind" data-source="best_kind" data-field="kind" data-row="0">—</b>, average reach <b data-draw="best-reach" data-source="best_kind" data-field="avg_reach" data-row="0">—</b> (report ni Stats, Dec 26).</li>
-        <li>Susunod sa plano ng ads: <b data-draw="next-step" data-source="ad_plan">—</b>. Wala pang ad at wala pang gastos.</li>
-        <li>Team: <b data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</b> sa <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b> agents ang built.</li>
-      </ul>
-    </section>
-
-    <section class="mk-card mk-wide" id="pending-posts">
-      <h2 class="mk-h">Pending posts at itsura nila</h2>
-      <p class="mk-src">Mga post na hindi pa lumalabas. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
-      <div class="mk-posts" data-draw="posts" data-source="pending_posts decisions"></div>
-    </section>
-  </div>
-
-  <div class="mk-grid">
-    <section class="mk-card mk-c4" id="reach-channel" data-embeddable>
-      <h2 class="mk-h">Reach bawat channel</h2>
-      <p class="mk-src">Buffer, kuha ng team; hindi live</p>
-      <div class="mk-bars" role="img" aria-label="Reach ng Facebook, Instagram at TikTok" data-draw="chan-bars" data-source="by_channel"></div>
-    </section>
-
-    <section class="mk-card mk-c8" id="daily" data-embeddable>
-      <h2 class="mk-h">Posts bawat araw, December 2026</h2>
-      <p class="mk-src">Report ni Stats, Dec 26 · lahat ng channel · mga araw lang na may post</p>
-      <div class="mk-chart" data-draw="daily-chart" data-source="daily"></div>
-    </section>
-
-    <section class="mk-card mk-c6" id="kinds" data-embeddable>
-      <h2 class="mk-h">Average reach bawat klase ng post</h2>
-      <p class="mk-src">Report ni Stats, Dec 26 · Facebook, 50 posts · grouping ni Stats base sa caption</p>
-      <div class="mk-bars" role="img" aria-label="Average reach bawat klase ng Facebook post, pinakamataas sa itaas" data-draw="kinds-bars" data-source="content_kinds"></div>
-    </section>
-
-    <section class="mk-card mk-c6" id="hours" data-embeddable>
-      <h2 class="mk-h">Oras ng pag-post sa Facebook</h2>
-      <p class="mk-src">Report ni Stats, Dec 26 · 51 posts · Manila time</p>
-      <div class="mk-chart" data-draw="hours-chart" data-source="hours"></div>
-    </section>
-
-    <section class="mk-card mk-c7" id="top-posts">
-      <h2 class="mk-h">Top 5 posts ayon sa reach</h2>
-      <p class="mk-src">Report ni Stats, Dec 26 · Nov 27 hanggang Dec 26</p>
-      <div class="mk-scroll">
-        <table class="mk-table" data-source="top_posts" data-row-key="rank">
-          <thead><tr><th data-field="rank">#</th><th data-field="date">Petsa</th><th data-field="channel">Channel</th><th data-field="type">Uri</th><th data-field="caption">Unang linya ng caption</th><th class="mk-num" data-field="reach">Reach</th></tr></thead>
-          <tbody data-draw="top-rows"></tbody>
-        </table>
+  <!-- FOR APPROVAL -->
+  <section class="mk-panel" id="tab-approval" role="tabpanel" aria-labelledby="t-approval" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">For approval</h1>
+      <p class="mk-lede">Ang Approve ay yes sa laman lang ng item. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin.</p>
+    </header>
+    <section class="mk-card">
+      <div class="mk-split-row">
+        <div class="mk-split" role="img" aria-label="Ilan ang approved, rejected at wala pang sagot" data-draw="split" data-source="summary"></div>
+        <p class="mk-meta"><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> ang wala pang sagot, <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo, <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang rejected mo.</p>
       </div>
-    </section>
-
-    <section class="mk-card mk-c5" id="by-channel">
-      <h2 class="mk-h">Results bawat channel</h2>
-      <p class="mk-src">Buffer, kuha ng team; hindi live · kasama ang posts ng colleague mo</p>
-      <div class="mk-scroll">
-        <table class="mk-table" data-source="by_channel" data-row-key="channel">
-          <thead><tr><th data-field="channel">Channel</th><th class="mk-num" data-field="posts">Posts</th><th class="mk-num" data-field="reach">Reach</th><th class="mk-num" data-field="reactions">React.</th><th class="mk-num" data-field="comments">Comm.</th><th class="mk-num" data-field="shares">Shares</th></tr></thead>
-          <tbody data-draw="chan-rows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="mk-card mk-c7" id="waiting">
-      <h2 class="mk-h">Naghihintay ng yes mo</h2>
-      <p class="mk-src">Naka-save ang sagot para sa team. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin.</p>
-      <div class="mk-split" role="img" aria-label="Ilan ang approved, rejected at wala pang sagot" data-draw="split" data-source="summary"></div>
+      <div class="mk-filter" role="group" aria-label="Piliin ang klase ng item" data-draw="kind-filter" data-source="waiting"></div>
       <p class="mk-err" id="unsaved" hidden>Hindi na-save ang sagot mo. Subukan ulit.</p>
       <div class="mk-items" data-draw="waiting-list" data-source="waiting decisions"></div>
     </section>
+  </section>
 
-    <section class="mk-card mk-c5" id="messages">
-      <h2 class="mk-h">Mensahe para sa team</h2>
-      <p class="mk-src">Hindi live chat: babasahin ng team sa susunod na session, at lalabas dito ang sagot.</p>
-      <form class="mk-form" id="msg-form">
-        <label class="mk-k" for="msg-text">Mensahe mo</label>
-        <textarea class="mk-text" id="msg-text" rows="3"></textarea>
-        <button class="mk-btn" type="submit" id="msg-send">I-send sa team</button>
-      </form>
-      <p class="mk-err" id="msg-unsaved" hidden>Hindi na-send ang mensahe. Subukan ulit.</p>
-      <ul class="mk-msgs" data-draw="msg-list" data-source="messages"></ul>
-    </section>
-
-    <section class="mk-card mk-wide" id="ads">
-      <h2 class="mk-h">Plano ng unang boost</h2>
-      <p class="mk-src">Wala pang ad at wala pang gastos · Quezon City residents lang ang audience · ikaw lang ang magbubukas ng ad</p>
-      <ol class="mk-steps" data-draw="ad-steps" data-source="ad_plan"></ol>
-    </section>
-
-    <section class="mk-card mk-wide" id="credits">
-      <h2 class="mk-h">Credits ng tools</h2>
-      <p class="mk-src">Kuha noong Dec 26, 2026; hindi live</p>
-      <div class="mk-meters" data-draw="meters" data-source="credits"></div>
-    </section>
-
-    <section class="mk-card mk-wide" id="queue">
+  <!-- POSTS -->
+  <section class="mk-panel" id="tab-posts" role="tabpanel" aria-labelledby="t-posts" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Posts</h1>
+      <p class="mk-lede">Ang nasa Buffer ngayon, at ang mga post na hindi pa lumalabas.</p>
+    </header>
+    <section class="mk-card">
       <h2 class="mk-h">Nasa Buffer ngayon</h2>
-      <p class="mk-src">Buffer, kuha ng team; hindi live · drafts at naka-schedule na post ng team · hindi kita rito ang naka-schedule sa Meta</p>
+      <p class="mk-src">Buffer, kuha ng team; hindi live. Drafts at naka-schedule na post ng team. Hindi kita rito ang naka-schedule sa Meta.</p>
       <p class="mk-src" id="queue-empty" hidden>Walang draft o naka-schedule na post sa Buffer ngayon.</p>
       <p class="mk-err" data-draw="queue-msg"></p>
       <div class="mk-scroll">
         <table class="mk-table" data-source="buffer_queue" data-row-key="id">
-          <thead><tr><th data-field="channel">Channel</th><th data-field="status">Status</th><th data-field="dueAt">Schedule</th><th data-field="text">Caption</th></tr></thead>
+          <thead><tr><th data-field="channel">Channel</th><th data-field="status">Status</th><th data-field="dueAt">Schedule</th><th data-field="text">Post</th></tr></thead>
           <tbody data-draw="queue-rows"></tbody>
         </table>
       </div>
     </section>
-  </div>
+    <section class="mk-card">
+      <h2 class="mk-h">Pending posts at itsura nila</h2>
+      <p class="mk-src">Mga post na hindi pa lumalabas. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
+      <div class="mk-posts" data-draw="posts" data-source="pending_posts decisions"></div>
+    </section>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="mk-panel" id="tab-results" role="tabpanel" aria-labelledby="t-results" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Results</h1>
+      <p class="mk-lede">Buffer numbers, <span data-draw="win">—</span>. Kasama ang posts ng colleague mo.</p>
+    </header>
+    <div class="mk-kpis">
+      <div class="mk-kpi"><span class="mk-k">Posts</span><span class="mk-v dash-skeleton" data-draw="m-postCount" data-source="buffer_all" data-field="value" data-where="type=postCount">—</span></div>
+      <div class="mk-kpi"><span class="mk-k">Reach</span><span class="mk-v dash-skeleton" data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</span></div>
+      <div class="mk-kpi"><span class="mk-k">Reactions</span><span class="mk-v dash-skeleton" data-draw="m-reactions" data-source="buffer_all" data-field="value" data-where="type=reactions">—</span></div>
+      <div class="mk-kpi"><span class="mk-k">Comments</span><span class="mk-v dash-skeleton" data-draw="m-comments" data-source="buffer_all" data-field="value" data-where="type=comments">—</span></div>
+      <div class="mk-kpi"><span class="mk-k">Shares</span><span class="mk-v dash-skeleton" data-draw="m-shares" data-source="buffer_all" data-field="value" data-where="type=shares">—</span></div>
+      <div class="mk-kpi"><span class="mk-k">Engagement rate</span><span class="mk-v dash-skeleton" data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</span></div>
+    </div>
+    <p class="mk-err" data-draw="res-msg"></p>
+    <div class="mk-grid">
+      <section class="mk-card mk-wide">
+        <h2 class="mk-h">Report ni Stats (Performance Analyst)</h2>
+        <div class="mk-chat" data-draw="agent-note" data-agent="Stats" data-source="agent_reports"></div>
+      </section>
+      <section class="mk-card mk-c5">
+        <h2 class="mk-h">Reach bawat channel</h2>
+        <p class="mk-src">Buffer, kuha ng team; hindi live</p>
+        <div class="mk-bars" role="img" aria-label="Reach ng Facebook, Instagram at TikTok" data-draw="chan-bars" data-source="by_channel"></div>
+      </section>
+      <section class="mk-card mk-c7">
+        <h2 class="mk-h">Results bawat channel</h2>
+        <p class="mk-src">Buffer, kuha ng team; hindi live</p>
+        <div class="mk-scroll">
+          <table class="mk-table" data-source="by_channel" data-row-key="channel">
+            <thead><tr><th data-field="channel">Channel</th><th class="mk-num" data-field="posts">Posts</th><th class="mk-num" data-field="reach">Reach</th><th class="mk-num" data-field="reactions">Reactions</th><th class="mk-num" data-field="comments">Comments</th><th class="mk-num" data-field="shares">Shares</th></tr></thead>
+            <tbody data-draw="chan-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="mk-card mk-wide">
+        <h2 class="mk-h">Posts bawat araw, December 2026</h2>
+        <p class="mk-src">Mula sa report ni Stats, Dec 26. Lahat ng channel, mga araw lang na may post. Mas matingkad ang pinakamataas.</p>
+        <div class="mk-chart" data-draw="daily-chart" data-source="daily"></div>
+      </section>
+      <section class="mk-card mk-c6">
+        <h2 class="mk-h">Average reach bawat klase ng post</h2>
+        <p class="mk-src">Mula sa report ni Stats, Dec 26. Facebook, 50 posts; grouping ni Stats base sa caption.</p>
+        <div class="mk-bars" role="img" aria-label="Average reach bawat klase ng Facebook post, pinakamataas sa itaas" data-draw="kinds-bars" data-source="content_kinds"></div>
+      </section>
+      <section class="mk-card mk-c6">
+        <h2 class="mk-h">Oras ng pag-post sa Facebook</h2>
+        <p class="mk-src">Mula sa report ni Stats, Dec 26. 51 posts, Manila time.</p>
+        <div class="mk-chart" data-draw="hours-chart" data-source="hours"></div>
+      </section>
+      <section class="mk-card mk-wide">
+        <h2 class="mk-h">Top 5 posts ayon sa reach</h2>
+        <p class="mk-src">Mula sa report ni Stats, Dec 26. Nov 27 hanggang Dec 26.</p>
+        <div class="mk-scroll">
+          <table class="mk-table" data-source="top_posts" data-row-key="rank">
+            <thead><tr><th data-field="rank">#</th><th data-field="date">Petsa</th><th data-field="channel">Channel</th><th data-field="type">Uri</th><th data-field="caption">Unang linya ng caption</th><th class="mk-num" data-field="reach">Reach</th></tr></thead>
+            <tbody data-draw="top-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="mk-panel" id="tab-team" role="tabpanel" aria-labelledby="t-team" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Team</h1>
+      <p class="mk-lede"><b data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</b> sa <b data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</b> agents ang built. Nasa bawat card ang huling report ng agent. Ina-update ito ng team; hindi live.</p>
+    </header>
+    <div class="mk-roster" data-draw="roster" data-source="team agent_reports waiting decisions"></div>
+  </section>
+
+  <!-- ADS -->
+  <section class="mk-panel" id="tab-ads" role="tabpanel" aria-labelledby="t-ads" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Ads</h1>
+      <p class="mk-lede">Wala pang ad at wala pang gastos. Quezon City residents lang ang audience, at ikaw lang ang magbubukas ng ad.</p>
+    </header>
+    <div class="mk-grid">
+      <section class="mk-card mk-c7">
+        <h2 class="mk-h">Plano ng unang boost</h2>
+        <ol class="mk-steps" data-draw="ad-steps" data-source="ad_plan"></ol>
+      </section>
+      <section class="mk-card mk-c5">
+        <h2 class="mk-h">Report ni Boost (Ads Specialist)</h2>
+        <div class="mk-chat" data-draw="agent-note" data-agent="Boost" data-source="agent_reports"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="mk-panel" id="tab-tools" role="tabpanel" aria-labelledby="t-tools" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Tools</h1>
+      <p class="mk-lede">Credits ng mga tool ng team. <span data-draw="credits-asof" data-source="credits">—</span></p>
+    </header>
+    <div class="mk-meters" data-draw="meters" data-source="credits"></div>
+  </section>
+
+  <!-- MESSAGES -->
+  <section class="mk-panel" id="tab-messages" role="tabpanel" aria-labelledby="t-messages" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Mensahe para sa team</h1>
+      <p class="mk-lede">Hindi live chat: babasahin ng team sa susunod na session, at lalabas dito ang sagot.</p>
+    </header>
+    <div class="mk-grid">
+      <section class="mk-card mk-c5">
+        <h2 class="mk-h">Bagong mensahe</h2>
+        <form class="mk-form" id="msg-form">
+          <label class="mk-k" for="msg-text">Mensahe mo</label>
+          <textarea class="mk-text" id="msg-text" rows="5"></textarea>
+          <button class="mk-btn" type="submit" id="msg-send">I-send sa team</button>
+        </form>
+        <p class="mk-err" id="msg-unsaved" hidden>Hindi na-send ang mensahe. Subukan ulit.</p>
+      </section>
+      <section class="mk-card mk-c7">
+        <h2 class="mk-h">Mga na-send mo</h2>
+        <ul class="mk-msgs" data-draw="msg-list" data-source="messages"></ul>
+        <p class="mk-src" id="msg-empty" hidden>Wala ka pang na-send na mensahe.</p>
+      </section>
+    </div>
+  </section>
 </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
@@ -370,9 +563,9 @@
   let started = false;
   const enter = async () => {
     const {data: ok, error} = await sb.rpc('is_super');
-    if (error || ok !== true) { await sb.auth.signOut(); show(true); $('st-err').textContent = 'Walang access ang account na ito.'; return; }
+    if (error || ok !== true) { await sb.auth.signOut(); show(true); $('st-err').textContent = 'This account has no access.'; return; }
     let data;
-    try { data = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Hindi na-load ang data. Subukan ulit.'; return; }
+    try { data = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Could not load the data. Try again.'; return; }
     show(false);
     if (!started) { started = true; window.startDashboard(sb, data); }
   };
@@ -386,7 +579,7 @@
     const {error} = await sb.auth.signInWithPassword({email, password: $('st-pass').value});
     $('st-pass').value = '';
     $('st-go').disabled = false;
-    if (error) { $('st-err').textContent = 'Mali ang username o password.'; return; }
+    if (error) { $('st-err').textContent = 'Wrong username or password.'; return; }
     await enter();
   });
   const leave = async () => { await sb.auth.signOut(); window.location.reload(); };
@@ -411,7 +604,7 @@ window.startDashboard = (sb, DATA) => {
   const recalc = () => calcs.forEach((c) => { if (c.inputs.every((i) => store.has(i))) store.set(c.id, c.fn(...c.inputs.map((i) => store.get(i)))); });
   const redrawAll = () => { recalc(); draws.forEach((_, name) => run(name)); };
   const dash = {
-    colors: ['#2a78d6', '#e8622c', '#12a37f', '#d99a10', '#d6408a', '#7a5af8'],
+    colors: ['#3ba7ff', '#ff7a45', '#22c08a', '#f5b301', '#f0569b', '#8e7cff'],   // one colour per group of agents, in the order of the legend
     data: (id) => (store.has(id) ? {status: 'ok', data: store.get(id)} : {status: 'missing', data: null}),
     draw: (name, fn) => { if (fn) draws.set(name, fn); else run(name); },
     calc: (id, def) => { if (!store.has(id)) calcs.push({id, inputs: def.inputs, fn: def.fn}); },
@@ -445,6 +638,15 @@ window.startDashboard = (sb, DATA) => {
   const stampFmt = d3.timeFormat('%b %-d, %-I:%M %p');
   const showStamp = (s) => { const d = new Date(s); return isNaN(d) ? '' : stampFmt(d); };
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+  const CHANNELS = {facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok'};
+  const chan = (c) => CHANNELS[String(c).toLowerCase()] || c;
+  const STATUS = {scheduled: 'Naka-schedule', draft: 'Draft', sent: 'Lumabas na'};
+  const toneOf = (decided) => (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-bad' : 'mk-warn');
+  // The text of an agent's report and the day it was written.
+  const reportNodes = (rep) => [el('p', 'mk-bubble', rep ? rep.report : 'Wala pa siyang report.'), el('span', 'mk-meta', rep ? 'Report niya noong ' + showDay(rep.as_of) + '; ina-update ito ng team, hindi live' : '')];
+  let kindPick = 'Lahat';   // which kind of item the For approval tab lists
+  let whoPick = '';         // and, when set, only the items of this agent
 
   // What Buffer answers is a list of metrics; this makes one row per metric.
   const metricsLoader = ({answer, items}) => {
@@ -516,8 +718,9 @@ window.startDashboard = (sb, DATA) => {
       const track = el('div', 'mk-bar-track');
       const bar = el('div', 'mk-bar');
       bar.style.width = (62 * (o.value(r) || 0) / max) + '%';
-      bar.style.background = dash.colors[0];
+      bar.style.background = (o.value(r) || 0) === max ? 'var(--mk-bar)' : 'var(--mk-bar-soft)';
       track.append(bar, el('span', 'mk-bar-val', o.text(r)));
+      if (o.note) track.append(el('span', 'mk-meta', o.note(r)));
       row.append(el('span', '', o.label(r)), track);
       return row;
     }));
@@ -525,16 +728,17 @@ window.startDashboard = (sb, DATA) => {
 
   // Vertical bars: value on top of each bar, label under it, and a tooltip.
   const cols = (box, rows, o) => {
-    const W = Math.max(box.clientWidth || 0, 240), H = 190, m = {t: 20, r: 2, b: 22, l: 2};
+    const W = Math.max(box.clientWidth || 0, 240), H = 200, m = {t: 20, r: 2, b: 22, l: 2};
     const x = d3.scaleBand().domain(rows.map(o.label)).range([m.l, W - m.r]).padding(0.25);
     const y = d3.scaleLinear().domain([0, d3.max(rows, o.value) || 1]).range([H - m.b, m.t]);
     const svg = d3.create('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img').attr('aria-label', o.aria);
+    const top = d3.max(rows, o.value);
     const tip = el('div', 'mk-tip');
     tip.hidden = true;
     svg.append('line').attr('class', 'mk-axis').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0) + 0.5).attr('y2', y(0) + 0.5);
     const g = svg.selectAll('g').data(rows).join('g');
-    g.append('rect').attr('x', (d) => x(o.label(d))).attr('y', (d) => y(o.value(d))).attr('width', x.bandwidth()).attr('height', (d) => y(0) - y(o.value(d))).attr('rx', 2)
-      .style('fill', dash.colors[0])
+    g.append('rect').attr('x', (d) => x(o.label(d))).attr('y', (d) => y(o.value(d))).attr('width', x.bandwidth()).attr('height', (d) => y(0) - y(o.value(d))).attr('rx', 4)
+      .style('fill', (d) => (o.value(d) === top ? 'var(--mk-bar)' : 'var(--mk-bar-soft)'))
       .on('pointerenter pointermove', (ev, d) => {
         const r = box.getBoundingClientRect();
         tip.hidden = false;
@@ -609,7 +813,7 @@ window.startDashboard = (sb, DATA) => {
     const s = stateOf(box, ['content_kinds']);
     if (s !== 'ok') return notReady(box, s, 'report ni Stats');
     const rows = dash.data('content_kinds').data.slice().sort((a, b) => b.avg_reach - a.avg_reach);
-    hbars(box, rows, {label: (r) => r.kind, value: (r) => +r.avg_reach, text: (r) => d3.format('.1f')(r.avg_reach) + ' · ' + r.posts + ' posts'});
+    hbars(box, rows, {label: (r) => r.kind, value: (r) => +r.avg_reach, text: (r) => d3.format('.1f')(r.avg_reach), note: (r) => r.posts + ' posts'});
   });
 
   dash.draw('top-rows', (body) => {
@@ -618,7 +822,7 @@ window.startDashboard = (sb, DATA) => {
     body.replaceChildren(...rows.map((r) => {
       const tr = el('tr');
       tr.dataset.key = r.rank;
-      tr.append(el('td', '', r.rank), el('td', '', showDay(r.date, shortDay)), el('td', '', r.channel), el('td', '', r.type), el('td', '', r.caption), el('td', 'mk-num', num(r.reach)));
+      tr.append(el('td', '', r.rank), el('td', '', showDay(r.date, shortDay)), el('td', '', r.channel), el('td', '', r.type), el('td', 'mk-cell-text', r.caption), el('td', 'mk-num', num(r.reach)));
       return tr;
     }));
   });
@@ -668,7 +872,9 @@ window.startDashboard = (sb, DATA) => {
       const decided = decidedOf(a);
       const item = el('article', 'mk-item' + (decided ? ' mk-item-' + decided : ''));
       const left = el('div');
-      left.append(el('h3', 'mk-item-title', w.title), el('span', 'mk-meta', w.kind + ' · mula kay ' + w.by + ' · ' + sayDecided(a, decided)));
+      const meta = el('div', 'mk-item-meta');
+      meta.append(el('span', 'mk-chip', w.kind), el('span', 'mk-meta', 'Mula kay ' + w.by), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))));
+      left.append(el('h3', 'mk-item-title', w.title), meta);
       const more = el('details');
       more.dataset.id = w.id;
       more.open = open.has(w.id);
@@ -683,13 +889,15 @@ window.startDashboard = (sb, DATA) => {
   dash.draw('waiting-list', (box) => {
     const s = stateOf(box, ['waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'listahan ng items');
-    drawItems(box, dash.data('waiting').data, 'Walang item na naghihintay ngayon.');
+    const all = dash.data('waiting').data;
+    drawItems(box, all.filter((w) => (kindPick === 'Lahat' || w.kind === kindPick) && (!whoPick || String(w.by).includes(whoPick))), 'Walang item na ganito ngayon.');
   });
 
   // --- Virtual office ---
   let picked = null;      // name of the agent the owner selected
   let refocus = false;    // put the keyboard focus back on the selected person after a redraw
   const waveOf = (n) => (n <= 6 ? 0 : n <= 10 ? 1 : n <= 13 ? 2 : n <= 15 ? 3 : 4);
+  const groupColor = (r) => dash.colors[(r.group != null ? r.group : waveOf(r.n)) % dash.colors.length];
   const teamRows = () => dash.data('team').data.slice().sort((a, b) => a.n - b.n);
   const itemsOf = (name) => dash.data('waiting').data.filter((w) => String(w.by).includes(name));
   const openCount = (name, answers) => itemsOf(name).filter((w) => !decidedOf(answers.get(w.id))).length;
@@ -743,7 +951,7 @@ window.startDashboard = (sb, DATA) => {
       shade.append('stop').attr('offset', '55%').style('stop-color', '#000').style('stop-opacity', 0);
       shade.append('stop').attr('offset', '100%').style('stop-color', '#000').style('stop-opacity', 0.38);
       const floor = [P(0, 0), P(N, 0), P(N, N), P(0, N)];
-      svg.append('polygon').attr('points', pts(floor.map((p) => [p[0], p[1] + 7]))).style('fill', dash.colors[0]);
+      svg.append('polygon').attr('points', pts(floor.map((p) => [p[0], p[1] + 7]))).style('fill', 'var(--mk-slab)');
       svg.append('polygon').attr('points', pts(floor)).style('fill', 'var(--color-bg)').style('stroke', 'var(--color-border-line)');
       for (let i = 1; i < N; i++) {
         [[P(i, 0), P(i, N)], [P(0, i), P(N, i)]].forEach(([a, b]) => svg.append('line').attr('x1', a[0]).attr('y1', a[1]).attr('x2', b[0]).attr('y2', b[1]).style('stroke', 'var(--cds-chart-grid)'));
@@ -778,7 +986,7 @@ window.startDashboard = (sb, DATA) => {
         }
         const built = r.status === 'Built';
         const on = sel && r.name === sel.name;
-        const color = built ? dash.colors[(r.group != null ? r.group : waveOf(r.n)) % dash.colors.length] : 'var(--color-border-line)';
+        const color = built ? groupColor(r) : 'var(--color-border-line)';
         const n = openCount(r.name, answers);
         const g = scene.append('g').attr('class', 'mk-fig' + (on ? ' mk-fig-on' : '')).attr('tabindex', 0).attr('role', 'button').attr('aria-pressed', on ? 'true' : 'false')
           .attr('aria-label', (r.label || r.name) + (built ? '' : ', hindi pa built') + (n ? ', ' + n + ' item para sa approval mo' : ''))
@@ -786,7 +994,7 @@ window.startDashboard = (sb, DATA) => {
           .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(r.name, true); } });
         if (on) focusNode = g.node();
         const f = P(gx + 0.5, gy + 0.76);
-        g.append('ellipse').attr('cx', f[0]).attr('cy', f[1]).attr('rx', 13 * k).attr('ry', 6.5 * k).style('fill', 'var(--color-fg)').style('opacity', 0.12);
+        g.append('ellipse').attr('cx', f[0]).attr('cy', f[1]).attr('rx', 13 * k).attr('ry', 6.5 * k).style('fill', '#04122b').style('opacity', 0.38);
         g.append('ellipse').attr('class', 'mk-ring').attr('cx', f[0]).attr('cy', f[1]).attr('rx', 18 * k).attr('ry', 9 * k);
         const body = g.append('g').attr('class', 'mk-bob').style('animation-delay', (-(t.i % 5) * 0.6) + 's');
         // A 3D model made of round solids: body, head, two arms and two eyes. Each part has a place
@@ -831,6 +1039,7 @@ window.startDashboard = (sb, DATA) => {
           body.append('text').attr('class', 'mk-badge-t').attr('x', f[0] + 12 * k).attr('y', f[1] - 48 * k + 4).attr('text-anchor', 'middle').text(n);
         }
         // name label; the selected person's label carries the specialization and is drawn last
+        if (W < 520 && !on) return;   // on a phone only the selected agent's name fits
         const text = on ? (r.label || r.name) : r.name;
         const w = text.length * 6.7 + 16;
         const lx = Math.max(2, Math.min(f[0] - w / 2, W - w - 2));
@@ -891,7 +1100,9 @@ window.startDashboard = (sb, DATA) => {
   dash.draw('agent-meta', (node) => {
     const s = stateOf(node, ['team', 'waiting', 'decisions']);
     const r = s === 'ok' ? current() : null;
-    node.textContent = r ? (r.status === 'Built' ? 'Built' : 'Hindi pa built') + ' · ' + r.job + ' · Tool: ' + r.tool : '—';
+    if (!r) { node.textContent = '—'; return; }
+    const built = r.status === 'Built';
+    node.replaceChildren(el('p', 'mk-agent-job', r.job), el('span', 'mk-pill ' + (built ? 'mk-ok' : 'mk-warn'), built ? 'Built' : 'Hindi pa built'), el('span', 'mk-chip', 'Tool: ' + r.tool));
   });
 
   dash.draw('agent-report', (box) => {
@@ -899,14 +1110,21 @@ window.startDashboard = (sb, DATA) => {
     if (s !== 'ok') return notReady(box, s, 'report');
     const r = current();
     const rep = r ? dash.data('agent_reports').data.find((x) => x.name === r.name) : null;
-    box.replaceChildren(el('p', 'mk-bubble', rep ? rep.report : 'Wala pa siyang report.'), el('span', 'mk-meta', rep ? 'Report niya noong ' + showDay(rep.as_of) + '; ina-update ito ng team, hindi live' : ''));
+    box.replaceChildren(...reportNodes(rep));
   });
 
   dash.draw('agent-items', (box) => {
     const s = stateOf(box, ['team', 'waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'items');
     const r = current();
-    drawItems(box, r ? itemsOf(r.name) : [], 'Wala siyang item na naghihintay ng yes mo.');
+    const mine = r ? itemsOf(r.name) : [];
+    drawItems(box, mine.slice(0, 2), 'Wala siyang item na naghihintay ng yes mo.');
+    if (mine.length > 2) {
+      const all = el('button', 'mk-btn mk-link', 'Tingnan lahat ng ' + mine.length + ' items niya');
+      all.type = 'button';
+      all.addEventListener('click', () => { whoPick = r.name; kindPick = 'Lahat'; go('approval'); });
+      box.append(all);
+    }
   });
 
   // --- Executive summary pieces ---
@@ -932,6 +1150,17 @@ window.startDashboard = (sb, DATA) => {
   });
 
   // --- Pending posts, shown the way a post looks ---
+  // The picture of a post, or nothing when it has none yet.
+  const pictureOf = (p) => {
+    if (String(p.image || '').startsWith('data:image/')) {
+      const img = el('img', 'mk-post-img');
+      img.src = p.image;
+      img.alt = p.image_note || p.title;
+      img.loading = 'lazy';
+      return img;
+    }
+    return null;
+  };
   dash.draw('posts', (box) => {
     const s = stateOf(box, ['pending_posts', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'pending posts');
@@ -942,18 +1171,19 @@ window.startDashboard = (sb, DATA) => {
       const decided = decidedOf(a);
       const card = el('article', 'mk-post');
       const head = el('div', 'mk-post-head');
-      head.append(el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', showDay(p.date, shortDay) + ' · ' + p.format + ' · ' + p.platforms));
+      const tags = el('div', 'mk-post-tags');
+      tags.append(el('span', 'mk-chip mk-chip-date', showDay(p.date, shortDay)), el('span', 'mk-chip', p.format));
+      head.append(tags, el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', p.platforms));
       card.append(head);
-      if (String(p.image || '').startsWith('data:image/')) {
-        const img = el('img', 'mk-post-img');
-        img.src = p.image;
-        img.alt = p.image_note || p.title;
-        img.loading = 'lazy';
-        card.append(img);
-      } else card.append(el('div', 'mk-post-none', 'Wala pang picture o video'));
+      const pic = pictureOf(p);
+      if (pic) card.append(pic);
       const body = el('div', 'mk-post-body');
       if (p.image_note) body.append(el('span', 'mk-meta', p.image_note));
-      body.append(el('p', 'mk-post-cap', p.caption), el('span', 'mk-meta', p.stage), el('span', 'mk-meta ' + (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-bad' : 'mk-warn'), sayDecided(a, decided)), buttons(p.id, p.title, decided));
+      const text = el('p', 'mk-post-cap', p.caption);
+      const more = el('button', 'mk-more', 'Buong caption');
+      more.type = 'button';
+      more.addEventListener('click', () => { more.textContent = text.classList.toggle('mk-open') ? 'Itago ang caption' : 'Buong caption'; });
+      body.append(text, more, el('span', 'mk-post-stage', p.stage), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))), buttons(p.id, p.title, decided));
       card.append(body);
       return card;
     }));
@@ -984,6 +1214,7 @@ window.startDashboard = (sb, DATA) => {
     const s = stateOf(list, ['messages']);
     if (s !== 'ok') { list.replaceChildren(); return; }
     const rows = dash.data('messages').data.slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    document.querySelectorAll('#msg-empty').forEach((p) => { p.hidden = rows.length > 0; });
     list.replaceChildren(...rows.map((m) => {
       const li = el('li', 'mk-msg');
       const read = m.status === 'nabasa';
@@ -1004,10 +1235,10 @@ window.startDashboard = (sb, DATA) => {
     list.replaceChildren(...rows.map((r) => {
       const when = !r.date ? '' : r.date < today ? 'done' : r.date === today ? 'now' : '';
       const li = el('li', 'mk-step' + (when ? ' mk-step-' + when : ''));
-      li.append(el('span', 'mk-meta', (r.date ? showDay(r.date) : 'Pagkatapos ng Observe') + (when === 'done' ? ' · tapos na' : when === 'now' ? ' · ngayon' : '')), el('span', 'mk-step-name', r.short || r.what), el('span', 'mk-meta', r.who));
-      const more = el('details');
-      more.append(el('summary', '', 'Detalye'), el('p', 'mk-detail', r.what));
-      li.append(more);
+      const head = el('div', 'mk-step-head');
+      head.append(el('span', 'mk-step-n', String(r.step)), el('span', 'mk-meta', r.date ? showDay(r.date) : 'Pagkatapos ng Observe'));
+      if (when) head.append(el('span', 'mk-pill ' + (when === 'done' ? 'mk-ok' : 'mk-warn'), when === 'done' ? 'Tapos na' : 'Ngayon'));
+      li.append(head, el('span', 'mk-step-name', r.short || r.what), el('p', 'mk-detail', r.what), el('span', 'mk-meta', r.who));
       return li;
     }));
   });
@@ -1017,11 +1248,11 @@ window.startDashboard = (sb, DATA) => {
     const s = stateOf(box, ['credits']);
     if (s !== 'ok') return notReady(box, s, 'credits');
     box.replaceChildren(...dash.data('credits').data.map((r) => {
-      const wrap = el('div');
+      const wrap = el('div', 'mk-meter');
       const head = el('div', 'mk-meter-head');
       const has = r.left != null && r.total;
-      head.append(el('span', '', r.tool + ' (' + r.plan + ')'), el('span', 'mk-bar-val', has ? num(r.left) + ' / ' + num(r.total) : '—'));
-      wrap.append(head);
+      head.append(el('h3', 'mk-meter-name', r.tool), el('span', 'mk-chip', r.plan + ' plan'));
+      wrap.append(head, el('p', 'mk-meter-val', has ? num(r.left) + ' sa ' + num(r.total) + ' ' + r.unit + ' ang natitira' : 'Walang bilang ng credits dito'));
       if (has) {
         const track = el('div', 'mk-meter-track');
         const fill = el('div', 'mk-meter-fill');
@@ -1031,7 +1262,7 @@ window.startDashboard = (sb, DATA) => {
         track.append(fill);
         wrap.append(track);
       }
-      wrap.append(el('span', 'mk-meta', r.note + (r.unit ? ' · ' + r.unit : '')));
+      wrap.append(el('span', 'mk-meta', r.note));
       return wrap;
     }));
   });
@@ -1046,10 +1277,170 @@ window.startDashboard = (sb, DATA) => {
     body.replaceChildren(...rows.map((r) => {
       const tr = el('tr');
       tr.dataset.key = r.id;
-      tr.append(el('td', '', r.channel), el('td', '', r.status), el('td', '', r.dueAt ? showStamp(r.dueAt) : 'Walang schedule'), el('td', '', r.text));
+      const st = el('td');
+      st.append(el('span', 'mk-pill ' + (r.status === 'scheduled' ? 'mk-ok' : 'mk-warn'), STATUS[r.status] || r.status));
+      tr.append(el('td', '', chan(r.channel)), st, el('td', '', r.dueAt ? showStamp(r.dueAt) : 'Walang schedule'), el('td', 'mk-cell-text', r.text));
       return tr;
     }));
   });
+
+  // --- A report that is shown outside the office: the box names its agent with data-agent ---
+  dash.draw('agent-note', (box) => {
+    const s = stateOf(box, ['agent_reports']);
+    if (s !== 'ok') return notReady(box, s, 'report');
+    box.replaceChildren(...reportNodes(dash.data('agent_reports').data.find((x) => x.name === box.dataset.agent)));
+  });
+
+  // --- Overview: the two lines on the stage, the small numbers, and the two short lists ---
+  const whenFmt = d3.timeFormat('%A, %b %-d, %-I:%M %p');
+  const listOf = (parts) => (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' at ' + parts[parts.length - 1] : parts[0] || '');
+  const openItems = () => { const answers = answersMap(); return dash.data('waiting').data.filter((w) => !decidedOf(answers.get(w.id))); };
+  // The next post that goes out, read from the Buffer list: one post can be on several channels.
+  const nextOut = () => {
+    const now = Date.now();
+    const rows = dash.data('buffer_queue').data.filter((r) => r.status === 'scheduled' && r.dueAt && new Date(r.dueAt).getTime() >= now).sort((a, b) => String(a.dueAt).localeCompare(String(b.dueAt)));
+    if (!rows.length) return null;
+    const same = rows.filter((r) => r.dueAt === rows[0].dueAt && r.text === rows[0].text);
+    return {text: rows[0].text, at: rows[0].dueAt, channels: same.map((r) => chan(r.channel)), posts: new Set(rows.map((r) => r.text + '|' + r.dueAt)).size};
+  };
+
+  dash.draw('brief', (node) => {
+    const s = stateOf(node, ['waiting', 'decisions']);
+    if (s !== 'ok') { node.textContent = '—'; return; }
+    const open = openItems();
+    if (!open.length) { node.textContent = 'Walang naghihintay ng yes mo ngayon.'; return; }
+    const parts = d3.rollups(open, (v) => v.length, (w) => w.kind).map(([kind, n]) => n + ' ' + (kind === 'Draft' ? (n === 1 ? 'draft' : 'drafts') : String(kind).toLowerCase()));
+    node.textContent = listOf(parts) + ' ang naghihintay ng yes mo.';
+  });
+
+  dash.draw('brief-next', (node) => {
+    const s = stateOf(node, ['buffer_queue']);
+    const next = s === 'ok' ? nextOut() : null;
+    node.textContent = s !== 'ok' ? '—' : next ? 'Susunod na lalabas ang ' + next.text + '. ' + whenFmt(new Date(next.at)) + ', sa ' + listOf(next.channels) + '.' : 'Walang naka-schedule na post sa Buffer ngayon.';
+  });
+
+  dash.draw('n-pending', (node) => {
+    const s = stateOf(node, ['pending_posts']);
+    node.textContent = s === 'ok' ? num(dash.data('pending_posts').data.length) : '—';
+  });
+
+  dash.draw('sched-note', (node) => {
+    const s = stateOf(node, ['buffer_queue']);
+    const next = s === 'ok' ? nextOut() : null;
+    node.textContent = s !== 'ok' ? '—' : next ? next.posts + ' ang naka-schedule sa Buffer' : 'Walang naka-schedule sa Buffer';
+  });
+
+  dash.draw('first-items', (box) => {
+    const s = stateOf(box, ['waiting', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'listahan ng items');
+    const rank = (w) => (w.kind === 'Desisyon' ? 0 : 1);
+    drawItems(box, openItems().sort((a, b) => rank(a) - rank(b)).slice(0, 3), 'Wala kang kailangang sagutin ngayon.');
+  });
+
+  dash.draw('next-post', (box) => {
+    const s = stateOf(box, ['buffer_queue', 'pending_posts']);
+    if (s !== 'ok') return notReady(box, s, 'susunod na post');
+    const next = nextOut();
+    if (!next) { box.replaceChildren(el('p', 'mk-src', 'Walang naka-schedule na post sa Buffer ngayon.')); return; }
+    const post = dash.data('pending_posts').data.find((p) => p.title === next.text);
+    const wrap = el('div', post && pictureOf(post) ? 'mk-next' : '');
+    const info = el('div', 'mk-next-info');
+    const tags = el('div', 'mk-tags');
+    tags.append(...next.channels.map((c) => el('span', 'mk-chip', c)));
+    info.append(el('p', 'mk-next-when', whenFmt(new Date(next.at))), el('h3', 'mk-item-title', next.text), tags);
+    if (post && post.format) info.append(el('span', 'mk-meta', post.format));
+    if (post && pictureOf(post)) wrap.append(pictureOf(post));
+    wrap.append(info);
+    box.replaceChildren(wrap);
+  });
+
+  // --- For approval: the buttons that pick which kind of item to list ---
+  dash.draw('kind-filter', (box) => {
+    const s = stateOf(box, ['waiting']);
+    if (s !== 'ok') { box.replaceChildren(); return; }
+    const all = dash.data('waiting').data.filter((w) => !whoPick || String(w.by).includes(whoPick));
+    const again = () => { dash.draw('kind-filter'); dash.draw('waiting-list'); };
+    const kinds = ['Lahat', ...new Set(all.map((w) => w.kind))];
+    box.replaceChildren(...kinds.map((k) => {
+      const b = el('button', 'mk-chip-btn', k + ' (' + (k === 'Lahat' ? all.length : all.filter((w) => w.kind === k).length) + ')');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', k === kindPick ? 'true' : 'false');
+      b.addEventListener('click', () => { kindPick = k; again(); });
+      return b;
+    }));
+    if (whoPick) {
+      const who = dash.data('team').data.find((t) => t.name === whoPick);
+      const b = el('button', 'mk-chip-btn mk-chip-who', 'Kay ' + (who ? who.label || who.name : whoPick) + ' lang. Ipakita ang lahat');
+      b.type = 'button';
+      b.addEventListener('click', () => { whoPick = ''; again(); });
+      box.append(b);
+    }
+  });
+
+  // --- Team: one card per agent, with the latest report ---
+  dash.draw('roster', (box) => {
+    const s = stateOf(box, ['team', 'agent_reports', 'waiting', 'decisions']);
+    if (s !== 'ok') return notReady(box, s, 'team');
+    const answers = answersMap();
+    const reports = new Map(dash.data('agent_reports').data.map((x) => [x.name, x]));
+    box.replaceChildren(...teamRows().map((r) => {
+      const built = r.status === 'Built';
+      const n = openCount(r.name, answers);
+      const card = el('article', 'mk-member');
+      if (built) card.style.setProperty('--agent', groupColor(r));
+      const head = el('div', 'mk-member-head');
+      const title = el('div');
+      title.append(el('h2', 'mk-member-name', r.label || r.name), el('p', 'mk-meta', r.job));
+      head.append(el('i', 'mk-face'), title);
+      const tags = el('div', 'mk-tags');
+      tags.append(el('span', 'mk-pill ' + (built ? 'mk-ok' : 'mk-warn'), built ? 'Built' : 'Hindi pa built'), el('span', 'mk-chip', 'Tool: ' + r.tool));
+      if (n) tags.append(el('span', 'mk-chip mk-chip-warn', n + (n === 1 ? ' item' : ' items') + ' para sa yes mo'));
+      const see = el('button', 'mk-btn', 'Tingnan sa office');
+      see.type = 'button';
+      see.addEventListener('click', () => { pick(r.name, false); go('overview'); });
+      card.append(head, tags, ...reportNodes(reports.get(r.name)), see);
+      return card;
+    }));
+  });
+
+  // --- Tools: the day the credit numbers were read ---
+  dash.draw('credits-asof', (node) => {
+    const s = stateOf(node, ['credits']);
+    const rows = s === 'ok' ? dash.data('credits').data : [];
+    node.textContent = rows.length && rows[0].as_of ? 'Kuha noong ' + showDay(rows[0].as_of) + '; hindi live.' : '';
+  });
+
+  // --- Tabs: one part of the dashboard shows at a time. The address keeps the tab (for example #posts),
+  // so a reload stays on it and the Back button returns to the tab before. ---
+  const tabButtons = [...document.querySelectorAll('.mk-tab')];
+  const tabIds = tabButtons.map((b) => b.dataset.tab);
+  const tabFromAddress = () => { const id = location.hash.replace('#', ''); return tabIds.includes(id) ? id : tabIds[0]; };
+  const showTab = (id, quiet) => {
+    let shown = null;
+    tabButtons.forEach((b) => { const on = b.dataset.tab === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; if (on && !quiet && b.scrollIntoView) b.scrollIntoView({block: 'nearest', inline: 'nearest'}); });
+    document.querySelectorAll('.mk-panel').forEach((p) => { p.hidden = p.id !== 'tab-' + id; if (!p.hidden) shown = p; });
+    if (quiet || !shown) return;
+    // charts and the office measure their own box, so they are drawn again now that the box is on screen
+    new Set([...shown.querySelectorAll('[data-draw]')].map((n) => n.dataset.draw)).forEach((name) => dash.draw(name));
+    const host = document.querySelector('.mk');
+    const top = host ? host.getBoundingClientRect().top + window.scrollY : 0;
+    if (window.scrollY > top) window.scrollTo(0, top);
+  };
+  const go = (id) => { if (location.hash === '#' + id) showTab(id); else location.hash = '#' + id; };
+  tabButtons.forEach((b, i) => {
+    b.addEventListener('click', () => { whoPick = ''; go(b.dataset.tab); });
+    b.addEventListener('keydown', (ev) => {
+      const step = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) return;
+      ev.preventDefault();
+      const to = tabButtons[(i + step + tabButtons.length) % tabButtons.length];
+      to.focus();
+      go(to.dataset.tab);
+    });
+  });
+  document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { whoPick = ''; go(b.dataset.go); }));
+  window.addEventListener('hashchange', () => showTab(tabFromAddress()));
+  showTab(tabFromAddress(), true);
 
   store.set('decisions', []); store.set('messages', []);
   redrawAll();
