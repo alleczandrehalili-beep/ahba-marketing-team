@@ -910,9 +910,12 @@ window.startDashboard = (sb, DATA, KEY) => {
   const noteText = (id, title, text) => '[item:' + id + '] ' + title + ' :: ' + text;
   const noteOf = (m) => { const hit = /^\[item:([^\]]+)\] ([\s\S]*?) :: ([\s\S]*)$/.exec(String(m.text || '')); return hit ? {id: hit[1], title: hit[2], text: hit[3]} : null; };
   const savedMessages = () => { const got = dash.data('messages'); return got && got.data ? got.data : []; };
+  // Replies about one post are one thread. An item that belongs to a post (its "post" field in the data) shows the same
+  // replies as that post's card, so a reply written in For approval is also on the post in Posts, and the other way round.
+  const threadOf = (id) => { const got = dash.data('waiting'); const w = got && got.data ? got.data.find((x) => x.id === id) : null; return w && w.post ? w.post : id; };
   const notesMap = () => {
     const map = new Map();
-    savedMessages().forEach((m) => { const n = noteOf(m); if (!n) return; if (!map.has(n.id)) map.set(n.id, []); map.get(n.id).push({at: m.at, status: m.status, reply: m.reply, text: n.text}); });
+    savedMessages().forEach((m) => { const n = noteOf(m); if (!n) return; const key = threadOf(n.id); if (!map.has(key)) map.set(key, []); map.get(key).push({at: m.at, status: m.status, reply: m.reply, text: n.text, title: n.title, id: n.id}); });
     map.forEach((list) => list.sort((a, b) => String(a.at).localeCompare(String(b.at))));
     return map;
   };
@@ -925,7 +928,9 @@ window.startDashboard = (sb, DATA, KEY) => {
       const row = el('div', 'mk-note');
       const head = el('div', 'mk-note-head');
       head.append(el('span', 'mk-meta', 'Reply mo, ' + showStamp(m.at)), el('span', 'mk-pill ' + (read ? 'mk-ok' : 'mk-warn'), read ? 'Nabasa ng team' : 'Hindi pa nababasa'));
-      row.append(head, el('p', '', m.text));
+      row.append(head);
+      if (m.id !== id && m.title) row.append(el('span', 'mk-meta', 'Isinulat sa: ' + m.title));
+      row.append(el('p', '', m.text));
       if (m.reply) row.append(el('p', 'mk-meta', 'Sagot ng team: ' + m.reply));
       wrap.append(row);
     });
@@ -987,7 +992,7 @@ window.startDashboard = (sb, DATA, KEY) => {
       more.open = open.has(w.id);
       more.append(el('summary', '', w.draft ? 'Detalye at buong draft' : 'Detalye'), el('p', 'mk-detail', w.detail));
       if (w.draft) more.append(el('pre', 'mk-draft', w.draft));
-      item.append(left, buttons(w.id, w.title, decided), more, replyBox(w.id, w.title, notes.get(w.id)));
+      item.append(left, buttons(w.id, w.title, decided), more, replyBox(w.id, w.title, notes.get(threadOf(w.id))));
       return item;
     });
     keepCursor(box, () => box.replaceChildren(...(items.length ? items : [el('p', 'mk-src', emptyText)])));
