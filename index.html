@@ -1020,12 +1020,14 @@ window.startDashboard = (sb, DATA, KEY) => {
     if (!w.picture) return null;
     const got = dash.data('pending_posts');
     const post = got && got.data ? got.data.find((x) => x.id === threadOf(w.id)) : null;
-    const src = post ? String(post.image || '') : '';
+    // An item may carry its own picture (w.image); without one it shows the picture of its post.
+    const src = String(w.image || (post ? post.image : '') || '');
+    const note = w.image ? (w.image_note || '') : (post ? post.image_note || '' : '');
     if (!/^(\/_blob\/|data:image\/)/.test(src)) return null;
     const box = el('figure', 'mk-item-pic');
     const img = el('img');
     img.src = src;
-    img.alt = post.image_note || w.title;
+    img.alt = note || w.title;
     const size = el('button', 'mk-more', '');
     size.type = 'button';
     const show = () => { const on = bigPics.has(w.id); img.classList.toggle('mk-open', on); size.textContent = on ? 'Paliitin ang picture' : 'Palakihin ang picture'; };
@@ -1034,7 +1036,7 @@ window.startDashboard = (sb, DATA, KEY) => {
     size.addEventListener('click', flip);
     show();
     box.append(img, size);
-    if (post.image_note) box.append(el('span', 'mk-meta', post.image_note));
+    if (note) box.append(el('span', 'mk-meta', note));
     return box;
   };
   const storyOpen = new Set();   // post cards whose storyline the owner opened, kept across redraws
