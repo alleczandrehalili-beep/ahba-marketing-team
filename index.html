@@ -349,10 +349,45 @@
   .mk-reply-form .mk-btn { background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; }
   .mk-reply-form .mk-err { flex-basis: 100%; }
 
+  /* Barangay: the month, the form beside it, and the list under them. A phone shows one dot per barangay in a day (up to four); a wide screen shows the names. */
+  .mk-cal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mk-cal-top .mk-btn { min-width: 44px; min-height: 44px; padding: 0 12px; font-size: 17px; line-height: 1; }
+  .mk-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; container-type: inline-size; }
+  .mk-cal-name { text-align: center; color: var(--color-fg-muted); font-size: 12px; font-weight: 600; padding: 4px 0; }
+  .mk-day { font: inherit; font-size: 15px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 52px; padding: 6px 2px; box-sizing: border-box; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-bg); color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .mk-day:hover:not(:disabled) { border-color: var(--mk-blue); }
+  .mk-day:disabled { cursor: default; background: none; border-color: transparent; color: var(--color-fg-muted); }
+  .mk-day-today { border-color: var(--color-fg-muted); font-weight: 700; }
+  .mk-day-has { background: var(--mk-tint); border-color: transparent; color: var(--mk-ink); font-weight: 700; }
+  .mk-day[aria-pressed="true"] { background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; font-weight: 700; }
+  .mk-day-n { display: flex; gap: 3px; height: 8px; align-items: center; }
+  .mk-day-n i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .mk-day-names { display: none; }
+  @container (min-width: 620px) {
+    .mk-day { min-height: 84px; align-items: stretch; text-align: left; padding: 8px 6px; }
+    .mk-day-n { display: none; }
+    .mk-day-names { display: flex; flex-direction: column; font-size: 11.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+    .mk-day-names span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .mk-day:focus-visible, .mk-pick:focus-visible, .mk-check input:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
+  .mk-picked { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; align-items: center; }
+  .mk-pick { font: inherit; font-size: 16px; color: var(--color-fg); background-color: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 10px 12px; min-height: 46px; width: 100%; box-sizing: border-box; }
+  .mk-checks { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mk-checks legend { padding: 0; margin-bottom: 4px; }
+  .mk-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+  .mk-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--mk-blue); }
+  .mk-visits { list-style: none; padding: 0; display: flex; flex-direction: column; }
+  .mk-visit { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--color-border-line); }
+  .mk-visit:first-child { border-top: 0; padding-top: 0; }
+  .mk-visit-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+  .mk-visit-name { font-weight: 700; font-size: 16px; }
+  @container (min-width: 700px) { .mk-visit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+
   /* Messages for the team. */
   .mk-form { display: flex; flex-direction: column; gap: 8px; }
   .mk-text { font: inherit; color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 12px; resize: vertical; width: 100%; box-sizing: border-box; }
   .mk-form .mk-btn { align-self: flex-start; background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; padding: 8px 18px; }
+  .mk-form .mk-btn-plain { background: none; border-color: var(--color-border-line); color: var(--color-fg); }
   .mk-msgs { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; }
   .mk-msg { border-left: 3px solid var(--color-border-line); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
   .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -422,6 +457,7 @@
     <button class="mk-tab" type="button" role="tab" id="t-overview" data-tab="overview" aria-controls="tab-overview">Overview</button>
     <button class="mk-tab" type="button" role="tab" id="t-approval" data-tab="approval" aria-controls="tab-approval">For approval <span class="mk-count" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span></button>
     <button class="mk-tab" type="button" role="tab" id="t-posts" data-tab="posts" aria-controls="tab-posts">Posts</button>
+    <button class="mk-tab" type="button" role="tab" id="t-barangay" data-tab="barangay" aria-controls="tab-barangay">Barangay</button>
     <button class="mk-tab" type="button" role="tab" id="t-results" data-tab="results" aria-controls="tab-results">Results</button>
     <button class="mk-tab" type="button" role="tab" id="t-team" data-tab="team" aria-controls="tab-team">Team</button>
     <button class="mk-tab" type="button" role="tab" id="t-ads" data-tab="ads" aria-controls="tab-ads">Ads</button>
@@ -543,6 +579,48 @@
       <p class="mk-src" id="posts-empty" hidden>Walang post na ganito ang status dito.</p>
       <div class="mk-posts" data-draw="posts" data-source="pending_posts waiting decisions"></div>
     </section>
+  </section>
+
+  <!-- BARANGAY -->
+  <section class="mk-panel" id="tab-barangay" role="tabpanel" aria-labelledby="t-barangay" hidden>
+    <header class="mk-head">
+      <h1 class="mk-title">Barangay schedule</h1>
+      <p class="mk-lede">Pindutin ang petsa, piliin ang barangay, at i-check ang gagawin ninyo. Ang team ang bahala na may post bago ang bawat activity; hihingin pa rin ang yes mo sa bawat post.</p>
+    </header>
+    <div class="mk-grid">
+      <section class="mk-card mk-c7">
+        <div class="mk-cal-top">
+          <button class="mk-btn" type="button" id="cal-prev" aria-label="Nakaraang buwan">‹</button>
+          <h2 class="mk-h" id="cal-title" aria-live="polite">—</h2>
+          <button class="mk-btn" type="button" id="cal-next" aria-label="Susunod na buwan">›</button>
+        </div>
+        <div class="mk-cal" data-draw="brgy-cal" data-source="visits"></div>
+        <p class="mk-src">Puwedeng ilang petsa sabay-sabay para sa isang barangay. May marka ang petsang may naka-schedule na.</p>
+      </section>
+      <section class="mk-card mk-c5">
+        <h2 class="mk-h" id="brgy-head">Bagong activity</h2>
+        <form class="mk-form" id="brgy-form">
+          <span class="mk-k">Petsa</span>
+          <div class="mk-picked" data-draw="brgy-picked"></div>
+          <label class="mk-k" for="brgy-district">District</label>
+          <select class="mk-pick" id="brgy-district"></select>
+          <label class="mk-k" for="brgy-name">Barangay</label>
+          <select class="mk-pick" id="brgy-name"></select>
+          <fieldset class="mk-checks"><legend class="mk-k">Activity</legend><div data-draw="brgy-acts" data-source="barangay_activities"></div></fieldset>
+          <label class="mk-k" for="brgy-note">Oras at lugar, kung alam na</label>
+          <input class="mk-pick" id="brgy-note" type="text" maxlength="300" autocomplete="off">
+          <div class="mk-actions">
+            <button class="mk-btn" type="submit" id="brgy-save">I-save</button>
+            <button class="mk-btn mk-btn-plain" type="button" id="brgy-stop" hidden>Huwag nang ituloy</button>
+          </div>
+        </form>
+        <p class="mk-src" id="brgy-say" role="status"></p>
+      </section>
+      <section class="mk-card mk-wide">
+        <h2 class="mk-h" id="brgy-list-title">Mga activity</h2>
+        <ul class="mk-visits" data-draw="brgy-list" data-source="visits"></ul>
+      </section>
+    </div>
   </section>
 
   <!-- RESULTS -->
@@ -757,6 +835,16 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     draw: (name, fn) => { if (fn) draws.set(name, fn); else run(name); },
     calc: (id, def) => { if (!store.has(id)) calcs.push({id, inputs: def.inputs, fn: def.fn}); },
     loader: () => {}, setParams: () => {},
+    // The barangay schedule: one row per barangay per day. Alisin marks a row cancelled, so the team sees that its post must stop.
+    saveVisits: async (rows) => {
+      try {
+        const res = await sb.from('mkt_barangay').upsert(rows, {onConflict: 'day,barangay'});
+        if (res.error) return false;
+      } catch (e) { return false; }
+      ring();
+      await loadSaved(true);
+      return true;
+    },
     // A post's video sits in this folder (media/) locked the same way as the data. This opens one for the logged-in owner
     // and gives back an address that only this page can play.
     media: async (path, type) => {
@@ -769,7 +857,7 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
   };
   const INFO = (store.get('info') || [{}])[0];
   const loadSaved = async (quiet) => {
-    const [d, m] = await Promise.all([sb.from('mkt_decisions').select('item_id, decision, title, at'), sb.from('mkt_messages').select('id, text, at, status, reply')]);
+    const [d, m, b] = await Promise.all([sb.from('mkt_decisions').select('item_id, decision, title, at'), sb.from('mkt_messages').select('id, text, at, status, reply'), sb.from('mkt_barangay').select('id, day, barangay, activities, note, status, post_note, at')]);
     if (!d.error) {
       const rows = d.data.map((r) => ({id: r.item_id, decision: r.decision, title: r.title, at: r.at}));
       const same = (list) => list.map((r) => r.id + r.decision + r.at).sort().join('|');
@@ -777,11 +865,15 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
       store.set('decisions', rows);
     }
     if (!m.error) takeMessages(m.data);
-    if (quiet) flush(); else { want.all = want.notes = false; redrawAll(); }
+    if (!b.error) {
+      if (JSON.stringify(b.data) !== JSON.stringify(store.get('visits') || [])) want.visits = true;
+      store.set('visits', b.data);
+    } else if (!store.has('visits')) { dash.visitsFailed = true; want.visits = true; }
+    if (quiet) flush(); else { want.all = want.notes = want.visits = false; redrawAll(); }
   };
 
   // ---- live: answers and new items show up by themselves, no refresh ----
-  const want = {all: false, notes: false};   // what still has to be drawn again
+  const want = {all: false, notes: false, visits: false};   // what still has to be drawn again
   let lastBusy = 0;
   // A redraw while he types closes a phone's keyboard, and while a video plays it stops it. It waits until he is done.
   const busy = () => {
@@ -790,6 +882,8 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     return Date.now() - lastBusy < 900;
   };
   const flush = (now) => {
+    // The Barangay tab keeps what he has picked outside the page, so it can be drawn again at any time.
+    if (want.visits) { want.visits = false; ['brgy-cal', 'brgy-list'].forEach(run); }
     if ((!want.all && !want.notes) || (busy() && !now)) return;
     if (want.all) redrawAll(); else ['waiting-list', 'first-items', 'agent-items', 'posts', 'finals', 'msg-list'].forEach(run);
     want.all = want.notes = false;
@@ -2061,6 +2155,149 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
       see.addEventListener('click', () => { pick(r.name, false); go('overview'); });
       card.append(head, tags, ...reportNodes(reports.get(r.name)), see);
       return card;
+    }));
+  });
+
+  // --- Barangay: the owner's schedule of visits. What he has picked lives here, not in the page, so a live update never clears it. ---
+  const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const TODAY = manilaDay(0);
+  const byId = (id) => document.getElementById(id);
+  const monthFmt = d3.utcFormat('%B %Y');
+  const visitDay = d3.utcFormat('%a, %b %-d');
+  let monthAt = TODAY.slice(0, 7);          // the month on screen, YYYY-MM
+  let editing = null;                       // the visit being changed, or null for a new one
+  let removing = '';                        // the visit whose Alisin was pressed once
+  const daysOn = new Set(), actsOn = new Set();
+  const visits = () => (dash.data('visits').data || []).filter((v) => v.status !== 'cancelled');
+  const districtOf = new Map((dash.data('qc_barangays').data || []).map((b) => [b.name, b.district]));
+  const monthStep = (n) => { const d = parseDay(monthAt + '-01'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); };
+  const say = (text, bad) => { const p = byId('brgy-say'); p.textContent = text; p.className = bad ? 'mk-err' : 'mk-src'; };
+  const drawBrgy = () => ['brgy-cal', 'brgy-picked', 'brgy-acts', 'brgy-list'].forEach((n) => dash.draw(n));
+
+  dash.draw('brgy-cal', (box) => {
+    const first = parseDay(monthAt + '-01'), rows = visits();
+    byId('cal-title').textContent = monthFmt(first);
+    byId('cal-prev').disabled = monthAt <= TODAY.slice(0, 7);
+    byId('cal-next').disabled = monthAt >= String(+TODAY.slice(0, 4) + 1) + TODAY.slice(4, 7);
+    const days = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    const cells = WEEK.map((w) => el('span', 'mk-cal-name', w));
+    for (let i = 0; i < first.getUTCDay(); i += 1) cells.push(el('span'));
+    for (let n = 1; n <= days; n += 1) {
+      const day = monthAt + '-' + pad(n), here = rows.filter((v) => v.day === day);
+      const b = el('button', 'mk-day' + (here.length ? ' mk-day-has' : '') + (day === TODAY ? ' mk-day-today' : ''));
+      b.type = 'button';
+      b.dataset.day = day;
+      b.disabled = day < TODAY || !!editing;
+      b.setAttribute('aria-pressed', daysOn.has(day) ? 'true' : 'false');
+      b.setAttribute('aria-label', showDay(day) + (here.length ? ', ' + here.map((v) => v.barangay).join(', ') : ''));
+      b.append(el('span', '', n));
+      if (here.length) {
+        const names = el('span', 'mk-day-names');
+        names.append(...here.slice(0, 2).map((v) => el('span', '', v.barangay)));
+        if (here.length > 2) names.append(el('span', '', '+' + (here.length - 2) + ' pa'));
+        const dots = el('span', 'mk-day-n');
+        dots.append(...here.slice(0, 4).map(() => el('i')));
+        b.append(dots, names);
+      }
+      b.addEventListener('click', () => {
+        if (daysOn.has(day)) daysOn.delete(day); else daysOn.add(day);
+        say('');
+        dash.draw('brgy-cal'); dash.draw('brgy-picked');
+        const again = document.querySelector('[data-day="' + day + '"]');
+        if (again) again.focus({preventScroll: true});
+      });
+      cells.push(b);
+    }
+    box.replaceChildren(...cells);
+  });
+
+  dash.draw('brgy-picked', (box) => {
+    const list = [...daysOn].sort();
+    box.replaceChildren(...(list.length ? list.map((d) => el('span', 'mk-chip mk-chip-date', visitDay(parseDay(d)))) : [el('span', 'mk-src', 'Pumili ng petsa sa calendar.')]));
+  });
+
+  dash.draw('brgy-acts', (box) => {
+    const names = [...new Set([...(dash.data('barangay_activities').data || []).map((a) => a.name), ...actsOn])];
+    if (!names.length) { box.replaceChildren(el('p', 'mk-src', 'Dito lalabas ang mga checkbox kapag naibigay mo na sa team ang listahan ng activities. Puwede nang i-save ang petsa at barangay ngayon.')); return; }
+    box.replaceChildren(...names.map((name) => {
+      const row = el('label', 'mk-check'), c = el('input');
+      c.type = 'checkbox';
+      c.checked = actsOn.has(name);
+      c.addEventListener('change', () => { if (c.checked) actsOn.add(name); else actsOn.delete(name); });
+      row.append(c, el('span', '', name));
+      return row;
+    }));
+  });
+
+  const fillNames = () => {
+    const d = byId('brgy-district').value, pick = byId('brgy-name'), was = pick.value;
+    const group = (n) => { const g = el('optgroup'); g.label = 'District ' + n; g.append(...[...districtOf].filter(([, x]) => x === n).map(([name]) => new Option(name, name))); return g; };
+    pick.replaceChildren(new Option('Piliin ang barangay', ''), ...(d ? [+d] : [1, 2, 3, 4, 5, 6]).map(group));
+    if (districtOf.has(was) && (!d || districtOf.get(was) === +d)) pick.value = was;
+  };
+  byId('brgy-district').replaceChildren(new Option('Lahat ng district', ''), ...[1, 2, 3, 4, 5, 6].map((n) => new Option('District ' + n, n)));
+  byId('brgy-district').addEventListener('change', fillNames);
+  fillNames();
+
+  const setEditing = (v) => {
+    editing = v;
+    removing = '';
+    daysOn.clear(); actsOn.clear();
+    if (v) { daysOn.add(v.day); (v.activities || []).forEach((a) => actsOn.add(a)); byId('brgy-district').value = ''; fillNames(); }
+    byId('brgy-name').value = v ? v.barangay : '';
+    byId('brgy-name').disabled = byId('brgy-district').disabled = !!v;
+    byId('brgy-note').value = v ? v.note || '' : '';
+    byId('brgy-head').textContent = v ? 'Ayusin ang ' + v.barangay : 'Bagong activity';
+    byId('brgy-save').textContent = v ? 'I-save ang pagbabago' : 'I-save';
+    byId('brgy-stop').hidden = !v;
+    drawBrgy();
+  };
+  byId('brgy-stop').addEventListener('click', () => { setEditing(null); say(''); });
+  ['prev', 'next'].forEach((w) => byId('cal-' + w).addEventListener('click', () => { monthAt = monthStep(w === 'next' ? 1 : -1); dash.draw('brgy-cal'); dash.draw('brgy-list'); }));
+
+  byId('brgy-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const name = byId('brgy-name').value, days = [...daysOn].sort(), note = byId('brgy-note').value.trim(), save = byId('brgy-save');
+    if (!days.length) return say('Pumili muna ng petsa sa calendar.', true);
+    if (!name) return say('Pumili muna ng barangay.', true);
+    save.disabled = true;
+    // A barangay already on that day keeps what it has; the new checks are added to it.
+    const rows = days.map((day) => {
+      const old = editing ? null : visits().find((v) => v.day === day && v.barangay === name);
+      return {day, barangay: name, activities: [...new Set([...(old ? old.activities || [] : []), ...actsOn])], note: note || (old && old.note) || null, status: 'plano', at: new Date().toISOString()};
+    });
+    const ok = await dash.saveVisits(rows);
+    save.disabled = false;
+    if (!ok) return say('Hindi na-save. Tingnan ang internet mo at subukan ulit.', true);
+    setEditing(null);
+    say('Na-save: ' + name + ', ' + listOf(days.map((d) => visitDay(parseDay(d)))) + '.');
+  });
+
+  dash.draw('brgy-list', (list) => {
+    const title = monthFmt(parseDay(monthAt + '-01'));
+    byId('brgy-list-title').textContent = 'Mga activity sa ' + title;
+    if (dash.data('visits').status !== 'ok') { list.replaceChildren(dash.visitsFailed ? el('li', 'mk-err', 'Hindi na-load ang schedule. I-refresh ang page.') : el('li', 'mk-src', '—')); return; }
+    const rows = visits().filter((v) => v.day.startsWith(monthAt)).sort((a, b) => (a.day + a.barangay).localeCompare(b.day + b.barangay));
+    if (!rows.length) { list.replaceChildren(el('li', 'mk-src', 'Wala pang naka-schedule sa ' + title + '.')); return; }
+    list.replaceChildren(...rows.map((v) => {
+      const li = el('li', 'mk-visit'), main = el('div', 'mk-visit-main'), tags = el('div', 'mk-tags'), acts = el('div', 'mk-actions');
+      tags.append(el('span', 'mk-chip mk-chip-date', visitDay(parseDay(v.day))), ...((v.activities || []).length ? v.activities.map((a) => el('span', 'mk-chip', a)) : [el('span', 'mk-chip mk-chip-plain', 'Wala pang activity')]));
+      main.append(tags, el('span', 'mk-visit-name', v.barangay), el('span', 'mk-meta', 'District ' + (districtOf.get(v.barangay) || '—') + (v.note ? ' · ' + v.note : '')), el('span', 'mk-meta', 'Post: ' + (v.post_note || 'wala pa')));
+      const btn = (text, cls, fn) => { const b = el('button', 'mk-btn' + cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+      if (v.day >= TODAY) {
+        if (removing === v.id) {
+          acts.append(btn('Oo, alisin', ' mk-btn-no', async () => {
+            const ok = await dash.saveVisits([{day: v.day, barangay: v.barangay, activities: v.activities || [], note: v.note || null, status: 'cancelled', at: new Date().toISOString()}]);
+            removing = '';
+            if (editing && editing.id === v.id) setEditing(null); else drawBrgy();
+            say(ok ? 'Inalis: ' + v.barangay + ', ' + visitDay(parseDay(v.day)) + '.' : 'Hindi naalis. Subukan ulit.', !ok);
+          }), btn('Huwag', '', () => { removing = ''; dash.draw('brgy-list'); }));
+        } else {
+          acts.append(btn('Ayusin', '', () => { setEditing(v); say(''); byId('brgy-head').scrollIntoView({block: 'center'}); }), btn('Alisin', '', () => { removing = v.id; dash.draw('brgy-list'); }));
+        }
+      }
+      li.append(main, acts);
+      return li;
     }));
   });
 
