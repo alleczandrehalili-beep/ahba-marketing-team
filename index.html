@@ -198,6 +198,7 @@
   .mk-item-pic { grid-column: 1 / -1; margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
   .mk-item-pic img { display: block; width: min(100%, 340px); height: auto; border-radius: 12px; border: 1px solid var(--color-border-line); cursor: zoom-in; }
   .mk-item-pic img.mk-open { width: min(100%, 760px); cursor: zoom-out; }
+  .mk-item-clip video { display: block; width: min(100%, 340px); height: auto; border-radius: 12px; background: #000; }
   .mk-story { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-bg); }
   .mk-story-head { display: block; font-size: 13px; font-weight: 600; color: var(--mk-ink); }
   .mk-story-line { font-size: 13.5px; margin-top: 4px; max-width: 72ch; }
@@ -1014,6 +1015,43 @@ window.startDashboard = (sb, DATA, KEY) => {
     if (story.note) box.append(el('p', 'mk-story-note', story.note));
     return box;
   };
+  // A clip an item asks about: plays on the item itself. The file is locked like the data and is opened only on Play.
+  // The same item can be on the page in more than one list (Overview, For approval, Team), so each list keeps its own player.
+  const clipPlayers = new Map();          // an opened clip is kept, so a redraw of the page does not stop it
+  const itemClip = (w, list) => {
+    if (!w.video || !dash.media) return null;
+    const key = list + '|' + w.id;
+    const box = el('figure', 'mk-item-pic mk-item-clip');
+    box.dataset.clip = key;
+    const noteOf = () => (w.video_note ? [el('span', 'mk-meta', w.video_note)] : []);
+    if (clipPlayers.has(key)) { box.append(clipPlayers.get(key), ...noteOf()); return box; }
+    const play = el('button', 'mk-btn', 'I-play ang clip');
+    play.type = 'button';
+    const err = el('p', 'mk-err', 'Hindi na-load ang clip. Subukan ulit.');
+    err.hidden = true;
+    play.addEventListener('click', async () => {
+      play.disabled = true;
+      play.textContent = 'Nilo-load ang clip…';
+      err.hidden = true;
+      try {
+        const video = el('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.loop = true;
+        video.muted = true;
+        video.setAttribute('aria-label', 'Clip: ' + w.title);
+        video.src = await dash.media(w.video, 'video/mp4');
+        clipPlayers.set(key, video);
+        // The page may have been drawn again while the file was loading: put the clip in the box that is on the page now.
+        const now = [...document.querySelectorAll('.mk-item-clip')].find((n) => n.dataset.clip === key) || box;
+        now.replaceChildren(video, ...noteOf());
+        video.play().catch(() => {});
+      } catch (e) { play.disabled = false; play.textContent = 'I-play ang clip'; err.hidden = false; }
+    });
+    box.append(play, err, ...noteOf());
+    return box;
+  };
+
   // The picture an item asks about: shown whole, not cropped, right on the item.
   const bigPics = new Set();
   const itemPicture = (w) => {
@@ -1061,6 +1099,8 @@ window.startDashboard = (sb, DATA, KEY) => {
       more.append(el('summary', '', w.draft ? 'Detalye at buong draft' : 'Detalye'), el('p', 'mk-detail', w.detail));
       if (w.draft) more.append(el('pre', 'mk-draft', w.draft));
       item.append(left, buttons(w.id, w.title, decided));
+      const clip = itemClip(w, box.dataset.draw || '');
+      if (clip) item.append(clip);
       const pic = itemPicture(w);
       if (pic) item.append(pic);
       const story = storyOf(w.id);
