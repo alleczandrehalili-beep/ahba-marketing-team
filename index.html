@@ -1506,7 +1506,7 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
       if (clip) vis.append(clip);
       vis.append(...itemAudio(w, list));
       const pics = itemPictures(w);
-      if (pics) vis.append(pics);
+      if (pics) { if (w.kind === 'Poster') vis.prepend(pics); else vis.append(pics); }   // a finished poster comes before its caption
       const story = storyOf(w.id);
       if (vis.childNodes.length) show.append(vis);
       else show.append(el('p', 'mk-meta', 'Text pa lang ang item na ito: wala pang picture, video, o audio.'));
