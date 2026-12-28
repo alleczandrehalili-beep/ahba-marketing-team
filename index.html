@@ -1259,10 +1259,10 @@ window.startDashboard = (sb, DATA, KEY) => {
     if (w.video) out.push('Reel o scene');
     if (Array.isArray(w.audio) && w.audio.length) out.push('Voice-over');
     if (picturesOf(w).length) out.push('Poster o picture');
-    if (textsOf(w).length) out.push('Caption');
+    if (textsOf(w).length) out.push('Caption o text');
     return out.length ? out : [TEXT_ONLY];
   };
-  // A caption he is asked to judge ("texts" in the data: [{title, text, note}]) is shown in full, not behind "Detalye".
+  // A caption or a description he is asked to judge ("texts" in the data: [{title, text, note}]) is shown in full, not behind "Detalye".
   const itemTexts = (w) => textsOf(w).map((t) => {
     const box = el('div', 'mk-audio');
     box.append(el('span', 'mk-audio-title', t.title || 'Caption'), el('p', 'mk-audio-line mk-text-full', t.text));
@@ -1909,7 +1909,7 @@ window.startDashboard = (sb, DATA, KEY) => {
     const all = dash.data('waiting').data.filter((w) => !whoPick || String(w.by).includes(whoPick));
     const again = () => { dash.draw('kind-filter'); dash.draw('waiting-list'); };
     const has = new Set(all.flatMap(showsOf));
-    const kinds = ['Lahat', ...['Reel o scene', 'Voice-over', 'Poster o picture', 'Caption', TEXT_ONLY].filter((k) => has.has(k))];
+    const kinds = ['Lahat', ...['Reel o scene', 'Voice-over', 'Poster o picture', 'Caption o text', TEXT_ONLY].filter((k) => has.has(k))];
     if (!kinds.includes(kindPick)) kindPick = 'Lahat';
     box.replaceChildren(...kinds.map((k) => {
       const b = el('button', 'mk-chip-btn', k + ' (' + (k === 'Lahat' ? all.length : all.filter((w) => showsOf(w).includes(k)).length) + ')');
