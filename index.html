@@ -60,6 +60,13 @@
   .st-go:disabled { opacity: .5; cursor: default; }
   .st-in:focus-visible, .st-go:focus-visible, .st-out:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
   .st-err { color: var(--color-bad) !important; min-height: 1.2em; }
+  /* The line that says the team has answered. It stays until it is opened or closed. */
+  .st-note { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100vw - 28px); box-sizing: border-box; padding: 8px 8px 8px 16px; border-radius: 14px; border: 1px solid var(--color-ok); background: #0f1f3d; color: #fff; font-size: 15px; box-shadow: 0 10px 30px rgba(4, 12, 32, .55); }
+  .st-note[hidden] { display: none; }
+  .st-note span { min-width: 0; overflow-wrap: anywhere; }
+  .st-note button { flex: none; min-height: 44px; min-width: 44px; padding: 8px 14px; border-radius: 10px; border: 0; font: inherit; font-weight: 600; cursor: pointer; background: var(--mk-blue); color: #fff; }
+  .st-note #st-note-x { background: transparent; padding: 8px; }
+  .st-note button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 </style>
 <style>
   /* Layout idea: tabs on top and one panel at a time. Overview is the office stage plus a few numbers that open the other tabs;
@@ -333,7 +340,10 @@
   .mk-reply { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; }
   .mk-note { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px; border-left: 3px solid var(--mk-blue); border-radius: 0 10px 10px 0; background: var(--mk-tint); font-size: 13.5px; }
   .mk-note-head { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-  .mk-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mk-note p, .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .mk-answer { padding-top: 6px; border-top: 1px solid var(--color-border-line); }
+  .mk-lit { animation: mk-lit 2.4s ease-out; }
+  @keyframes mk-lit { 0%, 45% { box-shadow: 0 0 0 2px var(--color-ok); } 100% { box-shadow: 0 0 0 2px transparent; } }
   .mk-reply-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
   .mk-reply-form .mk-text { flex: 1 1 200px; width: auto; min-height: 40px; padding: 9px 12px; font-size: 16px; }
   .mk-reply-form .mk-btn { background: var(--mk-blue); border-color: var(--mk-blue); color: #fff; }
@@ -401,6 +411,7 @@
     <p class="st-err" id="st-err" role="alert"></p>
   </form>
 </div>
+<div class="st-note" id="st-note" role="status" aria-live="polite" hidden><span id="st-note-text"></span><button type="button" id="st-note-go">Tingnan</button><button type="button" id="st-note-x" aria-label="Isara">✕</button></div>
 <div class="st-page" id="st-app" hidden>
   <header class="st-top">
     <div class="st-brand"><img class="st-logo" src="ahba-logo.png" width="540" height="340" alt="AHBA Development"><div><div class="st-name">AI Marketing Team</div><div class="st-of">SKY TruFiber by AHBA Development</div></div></div>
@@ -680,7 +691,21 @@
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
     const buf = new Uint8Array(await (await fetch('data.enc?v=' + Date.now(), {cache: 'no-store'})).arrayBuffer());
     const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: buf.slice(0, 12)}, key, buf.slice(12));
-    return {data: JSON.parse(new TextDecoder().decode(plain)), key};
+    return {data: JSON.parse(new TextDecoder().decode(plain)), key, raw};
+  };
+  // The bell: after the owner sends something, the page rings the team's computer so it looks at once. The ring holds only
+  // the time and a signature made from the site key, never the message; watch-replies.mjs ignores a ring without it.
+  const bell = async (raw) => {
+    const enc = new TextEncoder();
+    const seed = new Uint8Array([...raw, ...enc.encode('mkt-ping')]);
+    const key = await crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', seed), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
+    return async () => {
+      try {
+        const t = String(Date.now());
+        const s = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(t)))));
+        await fetch(SB_URL + '/realtime/v1/api/broadcast', {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify({messages: [{topic: 'mkt-ping', event: 'ping', payload: {t, s}, private: false}]})});
+      } catch (e) { /* the message itself is already saved */ }
+    };
   };
 
   let started = false;
@@ -690,7 +715,7 @@
     let got;
     try { got = await unlock(); } catch (e) { show(true); $('st-err').textContent = 'Could not load the data. Try again.'; return; }
     show(false);
-    if (!started) { started = true; window.startDashboard(sb, got.data, got.key); }
+    if (!started) { started = true; window.startDashboard(sb, got.data, got.key, {ring: await bell(got.raw), again: unlock}); }
   };
 
   $('st-form').addEventListener('submit', async (ev) => {
@@ -719,7 +744,7 @@
 </script>
 <script>
 // Everything below draws the dashboard once the owner is in.
-window.startDashboard = (sb, DATA, KEY) => {
+window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
   // ---- a small stand-in for the data layer the page was first written for ----
   const store = new Map(Object.entries(DATA).map(([k, v]) => [k, (v.rows || [])]));
   const draws = new Map(), calcs = [];
@@ -743,11 +768,91 @@ window.startDashboard = (sb, DATA, KEY) => {
     },
   };
   const INFO = (store.get('info') || [{}])[0];
-  const loadSaved = async () => {
+  const loadSaved = async (quiet) => {
     const [d, m] = await Promise.all([sb.from('mkt_decisions').select('item_id, decision, title, at'), sb.from('mkt_messages').select('id, text, at, status, reply')]);
-    if (!d.error) store.set('decisions', d.data.map((r) => ({id: r.item_id, decision: r.decision, title: r.title, at: r.at})));
-    if (!m.error) store.set('messages', m.data);
-    redrawAll();
+    if (!d.error) {
+      const rows = d.data.map((r) => ({id: r.item_id, decision: r.decision, title: r.title, at: r.at}));
+      const same = (list) => list.map((r) => r.id + r.decision + r.at).sort().join('|');
+      if (same(rows) !== same(store.get('decisions') || [])) want.all = true;
+      store.set('decisions', rows);
+    }
+    if (!m.error) takeMessages(m.data);
+    if (quiet) flush(); else { want.all = want.notes = false; redrawAll(); }
+  };
+
+  // ---- live: answers and new items show up by themselves, no refresh ----
+  const want = {all: false, notes: false};   // what still has to be drawn again
+  let lastBusy = 0;
+  // A redraw while he types closes a phone's keyboard, and while a video plays it stops it. It waits until he is done.
+  const busy = () => {
+    const a = document.activeElement;
+    if ((a && a.tagName === 'TEXTAREA' && a.value) || [...document.querySelectorAll('video, audio')].some((v) => !v.paused)) lastBusy = Date.now();
+    return Date.now() - lastBusy < 900;
+  };
+  const flush = (now) => {
+    if ((!want.all && !want.notes) || (busy() && !now)) return;
+    if (want.all) redrawAll(); else ['waiting-list', 'first-items', 'agent-items', 'posts', 'finals', 'msg-list'].forEach(run);
+    want.all = want.notes = false;
+  };
+  // Which answers he has already been told about, kept on this device: message ids and lengths only, never the words.
+  const SEEN = 'mkt-answers-seen';
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN)); } catch (e) { seen = null; }
+  const markSeen = (rows) => { seen = {...(seen || {})}; rows.forEach((m) => { if (m.reply) seen[m.id] = m.reply.length; }); try { localStorage.setItem(SEEN, JSON.stringify(seen)); } catch (e) { /* private window */ } };
+  const takeMessages = (rows) => {
+    const old = new Map((store.get('messages') || []).map((m) => [m.id, m]));
+    if (rows.length !== old.size || rows.some((m) => { const o = old.get(m.id); return !o || o.status !== m.status || o.reply !== m.reply; })) want.notes = true;
+    store.set('messages', rows);
+    const fresh = seen ? rows.filter((m) => m.reply && seen[m.id] !== m.reply.length) : [];
+    markSeen(rows);
+    if (fresh.length) tellAnswer(fresh.sort((a, b) => String(a.at).localeCompare(String(b.at))));
+  };
+  const itemOf = (m) => { const hit = /^\[item:([^\]]+)\] ([\s\S]*?) :: /.exec(String(m.text || '')); return hit ? {id: hit[1], title: hit[2]} : null; };
+  const note = document.getElementById('st-note'), noteText2 = document.getElementById('st-note-text'), noteGo = document.getElementById('st-note-go');
+  const tell = (text, open) => { noteText2.textContent = text; noteGo.onclick = () => { note.hidden = true; open(); }; note.hidden = false; };
+  document.getElementById('st-note-x').onclick = () => { note.hidden = true; };
+  const openTab = (tab, then) => { if (location.hash !== '#' + tab) location.hash = '#' + tab; setTimeout(then, 120); };
+  const findNote = (id) => [...document.querySelectorAll('[data-msg="' + id + '"]')].find((n) => n.offsetParent !== null);
+  const tellAnswer = (list) => {
+    const m = list[list.length - 1], item = itemOf(m);
+    tell(list.length > 1 ? 'May ' + list.length + ' bagong sagot ang team.' : item ? 'May sagot na ang team: ' + item.title : 'May sagot na ang team sa mensahe mo.', () => {
+      flush(true);
+      // Go straight to the tab that holds this message: For approval first, then Posts, then Mensahe.
+      const homes = [...document.querySelectorAll('[data-msg="' + m.id + '"]')].map((n) => n.closest('[role="tabpanel"]')).filter(Boolean).map((n) => n.id.replace('tab-', ''));
+      const tab = ['approval', 'posts', 'messages'].find((t) => homes.includes(t)) || (item ? 'approval' : 'messages');
+      openTab(tab, () => { const n = findNote(m.id); if (n) { n.scrollIntoView({block: 'center'}); n.classList.add('mk-lit'); } });
+    });
+  };
+  // Every 4 seconds while he waits for an answer (only that message is asked for); everything every 45 seconds; nothing while
+  // the page is in the background, and at once when he comes back to it.
+  let asking = false, lastFull = Date.now();
+  const look = async (full) => {
+    flush();
+    if (asking || document.hidden) return;
+    asking = true;
+    try {
+      const open = (store.get('messages') || []).filter((m) => m.status !== 'nabasa' && Date.now() - new Date(m.at).getTime() < 3600000).map((m) => m.id);
+      if (full || Date.now() - lastFull > 45000) { lastFull = Date.now(); await loadSaved(true); await lookData(); }
+      else if (open.length) {
+        const r = await sb.from('mkt_messages').select('id, status, reply').in('id', open);
+        if (!r.error) { const got = new Map(r.data.map((m) => [m.id, m])); takeMessages(store.get('messages').map((m) => ({...m, ...(got.get(m.id) || {})}))); flush(); }
+      }
+    } catch (e) { /* no signal: the next look tries again */ } finally { asking = false; }
+  };
+  // New items from the team: the locked data file has a newer date.
+  let dataDate = 0;
+  const lookData = async () => {
+    const r = await fetch('data.enc?v=' + Date.now(), {method: 'HEAD', cache: 'no-store'});
+    const d = r.ok ? new Date(r.headers.get('last-modified') || 0).getTime() : 0;
+    if (!dataDate || !d || d <= dataDate) { dataDate = Math.max(dataDate, d || 0); return; }
+    const got = await again();
+    dataDate = d;
+    const before = new Set((store.get('waiting') || []).map((w) => w.id));
+    Object.entries(got.data).forEach(([k, v]) => store.set(k, v.rows || []));
+    const added = (store.get('waiting') || []).filter((w) => !before.has(w.id));
+    want.all = true;
+    flush();
+    if (added.length) tell(added.length > 1 ? 'May ' + added.length + ' bagong item sa For approval.' : 'Bago sa For approval: ' + added[0].title, () => { flush(true); openTab('approval', () => window.scrollTo(0, 0)); });
   };
 
   // The window of the Buffer numbers. Change DAYS to change it (Buffer Free allows up to 31).
@@ -968,12 +1073,13 @@ window.startDashboard = (sb, DATA, KEY) => {
       ? await sb.from('mkt_decisions').upsert({item_id: id, decision, title, at: new Date().toISOString()})
       : await sb.from('mkt_decisions').delete().eq('item_id', id);
     flag('unsaved', !res.error);
+    if (!res.error) ring();
     await loadSaved();
   }
 
   async function sendNote(id, title, text) {
     const res = await sb.from('mkt_messages').insert({text: noteText(id, title, text)});
-    if (!res.error) await loadSaved();
+    if (!res.error) { ring(); await loadSaved(); }
     return !res.error;
   }
 
@@ -1009,23 +1115,27 @@ window.startDashboard = (sb, DATA, KEY) => {
   const threadOf = (id) => { const got = dash.data('waiting'); const w = got && got.data ? got.data.find((x) => x.id === id) : null; return w && w.post ? w.post : id; };
   const notesMap = () => {
     const map = new Map();
-    savedMessages().forEach((m) => { const n = noteOf(m); if (!n) return; const key = threadOf(n.id); if (!map.has(key)) map.set(key, []); map.get(key).push({at: m.at, status: m.status, reply: m.reply, text: n.text, title: n.title, id: n.id}); });
+    savedMessages().forEach((m) => { const n = noteOf(m); if (!n) return; const key = threadOf(n.id); if (!map.has(key)) map.set(key, []); map.get(key).push({mid: m.id, at: m.at, status: m.status, reply: m.reply, text: n.text, title: n.title, id: n.id}); });
     map.forEach((list) => list.sort((a, b) => String(a.at).localeCompare(String(b.at))));
     return map;
   };
+  // What the owner sees about a message he sent: that it arrived, then that the team read it.
+  const noteState = (m) => (m.status === 'nabasa' ? el('span', 'mk-pill mk-ok', m.reply ? 'May sagot na' : 'Nabasa ng team') : el('span', 'mk-pill mk-warn', 'Naipadala na'));
+  const noteAnswer = (m) => (m.reply ? el('p', 'mk-answer', 'Sagot ng team: ' + m.reply) : m.status === 'nabasa' ? null : el('p', 'mk-meta', 'Hinihintay ang team. Lalabas dito ang sagot, hindi kailangang i-refresh.'));
   const typed = new Map();   // what is typed in a reply box and not sent yet, kept while the page redraws
   // The reply box of one item: what the owner already wrote about it, the team's answers, and a box to write more.
   const replyBox = (id, title, notes) => {
     const wrap = el('div', 'mk-reply');
     (notes || []).forEach((m) => {
-      const read = m.status === 'nabasa';
       const row = el('div', 'mk-note');
+      row.dataset.msg = m.mid;
       const head = el('div', 'mk-note-head');
-      head.append(el('span', 'mk-meta', 'Reply mo, ' + showStamp(m.at)), el('span', 'mk-pill ' + (read ? 'mk-ok' : 'mk-warn'), read ? 'Nabasa ng team' : 'Hindi pa nababasa'));
+      head.append(el('span', 'mk-meta', 'Reply mo, ' + showStamp(m.at)), noteState(m));
       row.append(head);
       if (m.id !== id && m.title) row.append(el('span', 'mk-meta', 'Isinulat sa: ' + m.title));
       row.append(el('p', '', m.text));
-      if (m.reply) row.append(el('p', 'mk-meta', 'Sagot ng team: ' + m.reply));
+      const answer = noteAnswer(m);
+      if (answer) row.append(answer);
       wrap.append(row);
     });
     const form = el('form', 'mk-reply-form');
@@ -1745,7 +1855,7 @@ window.startDashboard = (sb, DATA, KEY) => {
         const res = await sb.from('mkt_messages').insert({text});
         if (res.error) saved = false;
       } catch (e) { saved = false; }
-      if (saved) await loadSaved();
+      if (saved) { ring(); await loadSaved(); }
       if (saved && field) field.value = '';
       if (send) send.disabled = false;
       flag('msg-unsaved', saved);
@@ -1759,11 +1869,12 @@ window.startDashboard = (sb, DATA, KEY) => {
     document.querySelectorAll('#msg-empty').forEach((p) => { p.hidden = rows.length > 0; });
     list.replaceChildren(...rows.map((m) => {
       const li = el('li', 'mk-msg');
-      const read = m.status === 'nabasa';
+      li.dataset.msg = m.id;
       const head = el('div');
-      head.append(el('span', 'mk-meta', showStamp(m.at) + ' '), el('span', 'mk-pill ' + (read ? 'mk-ok' : 'mk-warn'), read ? 'Nabasa ng team' : 'Hindi pa nababasa'));
+      head.append(el('span', 'mk-meta', showStamp(m.at) + ' '), noteState(m));
       li.append(head, el('p', '', m.text));
-      if (m.reply) li.append(el('p', 'mk-meta', 'Sagot ng team: ' + m.reply));
+      const answer = noteAnswer(m);
+      if (answer) li.append(answer);
       return li;
     }));
   });
@@ -1995,6 +2106,9 @@ window.startDashboard = (sb, DATA, KEY) => {
   store.set('decisions', []); store.set('messages', []);
   redrawAll();
   loadSaved();
+  lookData().catch(() => {});
+  setInterval(look, 4000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(true); });
   // Redraw when the width changes. A phone's keyboard changes the height only, and a redraw then would rebuild the box being typed in.
   let rz, lastWidth = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === lastWidth) return; lastWidth = window.innerWidth; clearTimeout(rz); rz = setTimeout(redrawAll, 150); });
