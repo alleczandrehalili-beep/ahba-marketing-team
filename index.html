@@ -2,7 +2,7 @@
 <html lang="fil">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>AI Marketing Team</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,7 @@
     color-scheme: light dark;
     --color-fg: #0e1b33; --color-fg-muted: #56657f; --color-bg: #eef3fa; --color-panel: #ffffff; --color-border-line: #d5dfee;
     --color-ok: #0b7a50; --on-ok: #ffffff; --color-warn: #9a5700; --color-bad: #c9342f;
-    --mk-navy: #0b2a5b; --mk-blue: #1767e0; --mk-green: #19b47a; --mk-tint: #e6eefc; --mk-ink: #1450b8; --mk-warn-tint: #fdf0d9; --mk-bad-tint: #fdecea; --mk-bar: #1767e0; --mk-bar-soft: #6496ea;
+    --mk-navy: #0b2a5b; --mk-blue: #1767e0; --mk-green: #19b47a; --mk-tint: #e6eefc; --mk-ink: #1450b8; --mk-warn-tint: #fdf0d9; --mk-ok-tint: #dff3ea; --mk-bad-tint: #fdecea; --mk-bar: #1767e0; --mk-bar-soft: #6496ea;
     --font-anthropic-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-display: "Gabarito", "Instrument Sans", system-ui, sans-serif; --font-anthropic-serif: var(--font-display);
     --cds-font-size-caption: 12.5px; --cds-font-size-body: 15px; --cds-font-size-heading: 18px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
     --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-radius: 8px;
@@ -27,7 +27,7 @@
     :root {
       --color-fg: #eaf0fb; --color-fg-muted: #9fb0cc; --color-bg: #071226; --color-panel: #0e1f40; --color-border-line: #223a66;
       --color-ok: #3ad29a; --on-ok: #05261a; --color-warn: #f2b446; --color-bad: #ff8a7e;
-      --mk-navy: #2a5fc0; --mk-tint: #16305f; --mk-ink: #a9c8ff; --mk-warn-tint: #3a2b0c; --mk-bad-tint: #3b1513; --mk-bar: #5aa2ff; --mk-bar-soft: #2f5fae;
+      --mk-navy: #2a5fc0; --mk-tint: #16305f; --mk-ink: #a9c8ff; --mk-warn-tint: #3a2b0c; --mk-ok-tint: #0f3a2b; --mk-bad-tint: #3b1513; --mk-bar: #5aa2ff; --mk-bar-soft: #2f5fae;
       --cds-chart-muted: #4b618a; --cds-chart-grid: #182c52; --cds-chart-axis: #4b618a; --cds-text-secondary: #9fb0cc;
       --cds-surface-popover: #132a55; --cds-border: #223a66; --cds-shadow-popover: 0 6px 20px rgba(0, 0, 0, .5);
     }
@@ -36,7 +36,8 @@
   html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); }
   [hidden] { display: none !important; }
   .dash-skeleton { opacity: .45; }
-  .st-page { max-width: 1320px; margin: 0 auto; padding: 0 var(--page-pad) 64px; }
+  /* The sides keep clear of a phone's notch and rounded corners when it is held sideways. */
+  .st-page { max-width: 1320px; margin: 0 auto; padding: 0 max(var(--page-pad), env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) max(var(--page-pad), env(safe-area-inset-left)); }
   .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 16px 0 6px; }
   .st-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
   /* The AHBA logo: a copy of the owner's logo with only the black background taken out. To change it, replace site/ahba-logo.png. */
@@ -75,16 +76,27 @@
   .mk-chip { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 600; background: var(--mk-tint); color: var(--mk-ink); }
   .mk-chip-warn { background: var(--mk-warn-tint); color: var(--color-warn); }
   .mk-chip-date { background: var(--mk-navy); color: #fff; }
+  .mk-chip-plain { background: none; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); }
+  /* Where a post stands. The colours are set in site-build/shell.html. */
+  .mk-status { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px 3px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .mk-status::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .mk-status-posted { background: var(--mk-ok-tint); color: var(--color-ok); }
+  .mk-status-ready { background: var(--mk-tint); color: var(--mk-ink); }
+  .mk-status-ask { background: var(--mk-warn-tint); color: var(--color-warn); }
+  .mk-status-work { background: none; box-shadow: inset 0 0 0 1px var(--color-border-line); color: var(--color-fg-muted); }
+  .mk-status-line { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 
   /* Tabs. Change the list of tabs in the <nav> below; each button opens the panel with the same name. */
   .mk-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; background: var(--color-bg); border-bottom: 1px solid var(--color-border-line); margin: 0 calc(-1 * var(--page-pad)); padding: 0 var(--page-pad); }
   .mk-tabs::-webkit-scrollbar { display: none; }
+  /* On a phone the tabs do not all fit: the row scrolls sideways, and its right edge fades to show there is more. */
+  @media (max-width: 699px) { .mk-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 30px), transparent); } }
   .mk-tab { position: relative; flex: none; display: inline-flex; align-items: center; gap: 8px; font: inherit; font-weight: 600; color: var(--color-fg-muted); background: none; border: 0; padding: 14px 14px 13px; cursor: pointer; white-space: nowrap; }
   .mk-tab:hover { color: var(--color-fg); }
   .mk-tab[aria-selected="true"] { color: var(--color-fg); }
   .mk-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, var(--mk-blue), var(--mk-green)); }
   .mk-count { min-width: 1.5em; padding: 1px 7px; border-radius: 999px; background: var(--mk-warn-tint); color: var(--color-warn); font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
-  .mk-tab:focus-visible, .mk-btn:focus-visible, .mk-more:focus-visible, .mk-tile:focus-visible, .mk-chip-btn:focus-visible, .mk-text:focus-visible, .mk summary:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
+  .mk-pic-btn:focus-visible, .mk-tab:focus-visible, .mk-btn:focus-visible, .mk-more:focus-visible, .mk-tile:focus-visible, .mk-chip-btn:focus-visible, .mk-text:focus-visible, .mk summary:focus-visible { outline: 2px solid var(--mk-blue); outline-offset: 2px; }
 
   .mk-panel { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; }
   .mk-head { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
@@ -186,8 +198,12 @@
   .mk-chip-btn[aria-pressed="true"] { background: var(--mk-navy); border-color: var(--mk-navy); color: #fff; }
   .mk-chip-who { background: var(--mk-tint); border-color: transparent; color: var(--mk-ink); }
   .mk-items > .mk-link { margin-top: 10px; }
-  .mk-items { display: flex; flex-direction: column; min-height: 3em; }
-  .mk-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; padding: 14px 0 14px 16px; border-top: 1px solid var(--color-border-line); }
+  /* A list of items measures its own width (it can be the whole page, a card on Overview, or the narrow panel of one agent),
+     and each item is laid out for that width. On a phone an item reads top to bottom: what it is, what to look at or listen to,
+     the storyline, then Approve and Reject and the reply box. With more room the buttons sit at the top right. */
+  .mk-items { display: flex; flex-direction: column; min-height: 3em; container: items / inline-size; }
+  .mk-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 14px; align-items: start; padding: 16px 0 16px 16px; border-top: 1px solid var(--color-border-line); }
+  .mk-item > .mk-actions .mk-btn { flex: 1 1 0; }
   .mk-item:first-child { border-top: 0; }
   .mk-item::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 4px; background: var(--color-warn); }
   .mk-item-approve::before { background: var(--color-ok); }
@@ -195,26 +211,54 @@
   .mk-item-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
   .mk-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
   .mk-item details { grid-column: 1 / -1; }
-  .mk-item-pic { grid-column: 1 / -1; margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-  .mk-item-pic img { display: block; width: min(100%, 340px); height: auto; border-radius: 12px; border: 1px solid var(--color-border-line); cursor: zoom-in; }
-  .mk-item-pic img.mk-open { width: min(100%, 760px); cursor: zoom-out; }
-  .mk-item-clip video { display: block; width: min(100%, 340px); height: auto; border-radius: 12px; background: #000; }
-  .mk-story { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-bg); }
+  /* What an item asks about, to look at or listen to: the reel or clip, the voice-over, the pictures.
+     It sits above the storyline on a phone and beside it when there is room. */
+  .mk-show { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  .mk-vis { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .mk-vis-part { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mk-frame { position: relative; margin: 0; width: min(100%, 300px); aspect-ratio: 9 / 16; border-radius: 14px; overflow: hidden; background: #0b1220; }
+  .mk-frame img, .mk-frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mk-frame video { object-fit: contain; background: #000; }
+  .mk-audio { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-bg); }
+  .mk-audio-title { font-size: 13px; font-weight: 600; color: var(--mk-ink); }
+  .mk-audio-line { font-size: 14px; overflow-wrap: anywhere; }
+  .mk-audio audio { display: block; width: 100%; height: 44px; }
+  .mk-pic-btn { display: block; padding: 0; border: 0; background: none; border-radius: 12px; overflow: hidden; cursor: zoom-in; }
+  .mk-pic-btn img { display: block; width: 100%; height: auto; }
+  .mk-item-pic { margin: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .mk-item-pic .mk-pic-btn { width: min(100%, 340px); border: 1px solid var(--color-border-line); }
+  .mk-pics { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; }
+  .mk-pics .mk-item-pic { flex: none; width: min(72%, 220px); scroll-snap-align: start; }
+  .mk-pics .mk-item-pic .mk-pic-btn { width: 100%; }
+  /* A picture opened big, over the page. A tap anywhere closes it. */
+  .mk-zoom { border: 0; padding: 0; margin: 0; background: none; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; }
+  .mk-zoom[open] { display: grid; place-items: center; }
+  .mk-zoom::backdrop { background: rgba(4, 10, 24, .9); }
+  .mk-zoom img { display: block; max-width: min(94vw, 900px); max-height: 82vh; border-radius: 12px; }
+  .mk-zoom-close { position: absolute; right: max(16px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); min-height: 44px; padding: 8px 18px; }
+  .mk-story { min-width: 0; padding: 12px 14px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-bg); }
   .mk-story-head { display: block; font-size: 13px; font-weight: 600; color: var(--mk-ink); }
   .mk-story-line { font-size: 13.5px; margin-top: 4px; max-width: 72ch; }
   .mk-story-shots { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
-  .mk-shot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 14px; padding-top: 10px; border-top: 1px solid var(--color-border-line); font-size: 13px; }
+  .mk-shot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 12px; align-items: start; padding-top: 10px; border-top: 1px solid var(--color-border-line); font-size: 13px; }
+  .mk-shot-has-pic { grid-template-columns: 76px minmax(0, 1fr); }
+  .mk-post .mk-shot-has-pic { grid-template-columns: 56px minmax(0, 1fr); }
+  .mk-shot-pic { width: 100%; aspect-ratio: 9 / 16; border-radius: 8px; border: 1px solid var(--color-border-line); }
+  .mk-shot-pic img { height: 100%; object-fit: cover; }
+  .mk-shot-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 14px; min-width: 0; }
   .mk-shot-when { font-weight: 600; }
   .mk-shot dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .mk-shot dt { font-size: 12px; font-weight: 600; color: var(--color-fg-muted); margin-top: 4px; }
   .mk-shot dd { margin: 0; overflow-wrap: anywhere; max-width: 72ch; }
   .mk-story-note { font-size: 12.5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-border-line); max-width: 72ch; white-space: pre-line; }
+  .mk-story-more > summary { cursor: pointer; margin-top: 10px; color: var(--mk-ink); font-size: 12.5px; font-weight: 600; }
+  .mk-story-more > .mk-story-note { margin-top: 6px; padding-top: 0; border-top: 0; }
   .mk-story-fold > summary { cursor: pointer; color: var(--mk-ink); font-size: 12.5px; font-weight: 600; }
   .mk-story-fold > .mk-story { margin-top: 8px; }
   .mk-item summary, .mk-member summary { cursor: pointer; color: var(--mk-ink); font-size: 13px; font-weight: 600; }
   .mk-detail { margin-top: 6px; font-size: 13px; max-width: 72ch; white-space: pre-line; }
   .mk-draft { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-anthropic-sans); font-size: 13px; margin: 8px 0 0; padding: 14px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 12px; max-height: 24em; overflow-y: auto; }
-  .mk-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; }
+  .mk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-start; }
   .mk-btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); border-radius: 999px; padding: 6px 14px; min-height: 36px; }
   .mk-btn:hover { border-color: var(--color-fg-muted); }
   .mk-btn:disabled { opacity: .5; cursor: default; }
@@ -302,10 +346,33 @@
   .mk-msg { border-left: 3px solid var(--color-border-line); padding-left: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; }
   .mk-msg p { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-  @container (min-width: 700px) {
-    .mk-item .mk-shot { grid-template-columns: 140px minmax(0, 1fr); }
-    .mk-item .mk-shot dl { grid-template-columns: 110px minmax(0, 1fr); gap: 4px 12px; }
+  /* A finger needs a bigger target than a mouse pointer. */
+  @media (pointer: coarse) {
+    .mk-btn, .mk-chip-btn { min-height: 44px; padding-left: 16px; padding-right: 16px; }
+    .mk-more { min-height: 40px; }
+    .mk-item summary, .mk-member summary, .mk-story-fold > summary, .mk-story-more > summary { padding: 10px 0; }
+  }
+  @container items (min-width: 540px) {
+    .mk-item { grid-template-columns: minmax(0, 1fr) auto; }
+    .mk-item > .mk-item-head { grid-column: 1; grid-row: 1; }
+    .mk-item > .mk-actions { grid-column: 2; grid-row: 1; justify-content: flex-end; }
+    .mk-item > .mk-actions .mk-btn { flex: none; }
+  }
+  @container items (min-width: 600px) {
+    .mk-show-two { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; }
+    .mk-show-two .mk-frame { width: 100%; }
+  }
+  /* Beside a long storyline the reel stays in view while the storyline scrolls, when the screen is tall enough for it. */
+  @media (min-height: 760px) {
+    @container items (min-width: 600px) { .mk-show-two > .mk-vis { position: sticky; top: 64px; } }
+  }
+  @container items (min-width: 900px) {
+    .mk-show-two { grid-template-columns: 280px minmax(0, 1fr); }
+    .mk-item .mk-shot-body { grid-template-columns: 120px minmax(0, 1fr); }
+    .mk-item .mk-shot dl { grid-template-columns: 100px minmax(0, 1fr); gap: 4px 12px; }
     .mk-item .mk-shot dt { margin-top: 0; padding-top: 1px; }
+  }
+  @container (min-width: 700px) {
     .mk-final { grid-template-columns: 250px minmax(0, 1fr); gap: 18px; padding: 16px; }
     .mk-media { max-width: none; }
     .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -384,7 +451,7 @@
 
     <div class="mk-tiles" id="numbers">
       <button class="mk-tile mk-tile-act" type="button" data-go="approval"><span class="mk-k">Naghihintay ng yes mo</span><span class="mk-v" data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</span><span class="mk-tile-more">Buksan ang listahan</span></button>
-      <button class="mk-tile" type="button" data-go="posts"><span class="mk-k">Pending posts</span><span class="mk-v" data-draw="n-pending" data-source="pending_posts">—</span><span class="mk-meta" data-draw="sched-note" data-source="buffer_queue">—</span><span class="mk-tile-more">Tingnan ang posts</span></button>
+      <button class="mk-tile" type="button" data-go="posts"><span class="mk-k">Posts ng team</span><span class="mk-v" data-draw="n-pending" data-source="pending_posts">—</span><span class="mk-meta" data-draw="status-note" data-source="pending_posts waiting decisions">—</span><span class="mk-tile-more">Tingnan ang posts</span></button>
       <button class="mk-tile" type="button" data-go="results"><span class="mk-k">Reach, huling 28 days</span><span class="mk-v dash-skeleton" data-draw="m-reach" data-source="buffer_all" data-field="value" data-where="type=reach">—</span><span class="mk-tile-more">Tingnan ang results</span></button>
       <button class="mk-tile" type="button" data-go="results"><span class="mk-k">Engagement rate</span><span class="mk-v dash-skeleton" data-draw="m-engagementRate" data-source="buffer_all" data-field="value" data-where="type=engagementRate">—</span><span class="mk-tile-more">Tingnan ang results</span></button>
       <button class="mk-tile" type="button" data-go="team"><span class="mk-k">Agents na built</span><span class="mk-v"><span data-draw="n-built" data-source="summary" data-field="built" data-row="0">—</span> / <span data-draw="n-total" data-source="summary" data-field="total" data-row="0">—</span></span><span class="mk-tile-more">Tingnan ang team</span></button>
@@ -416,14 +483,14 @@
   <section class="mk-panel" id="tab-approval" role="tabpanel" aria-labelledby="t-approval" hidden>
     <header class="mk-head">
       <h1 class="mk-title">For approval</h1>
-      <p class="mk-lede">Ang Approve ay yes sa laman lang ng item. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin. May reply box ang bawat item para sa comment mo.</p>
+      <p class="mk-lede">Nasa bawat item ang mismong titingnan o pakikinggan mo: reel o scene, voice-over, poster o picture. Ang Approve ay yes sa laman lang ng item. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin. May reply box ang bawat item para sa comment mo.</p>
     </header>
     <section class="mk-card">
       <div class="mk-split-row">
         <div class="mk-split" role="img" aria-label="Ilan ang approved, rejected at wala pang sagot" data-draw="split" data-source="summary"></div>
         <p class="mk-meta"><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> ang wala pang sagot, <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo, <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang rejected mo.</p>
       </div>
-      <div class="mk-filter" role="group" aria-label="Piliin ang klase ng item" data-draw="kind-filter" data-source="waiting"></div>
+      <div class="mk-filter" role="group" aria-label="Piliin kung ano ang titingnan o pakikinggan" data-draw="kind-filter" data-source="waiting pending_posts"></div>
       <p class="mk-err" id="unsaved" hidden>Hindi na-save ang sagot mo. Subukan ulit.</p>
       <div class="mk-items" data-draw="waiting-list" data-source="waiting decisions"></div>
     </section>
@@ -436,10 +503,15 @@
       <p class="mk-lede">Ang approved na posts at ang final na itsura nila, ang nasa Buffer ngayon, at ang mga post na ginagawa pa.</p>
     </header>
     <section class="mk-card">
+      <h2 class="mk-h">Status ng bawat post</h2>
+      <p class="mk-src">Posted na: lumabas na, ayon sa Buffer. For posting na: may yes mo na para i-post. For approval mo: may hinihintay na sagot mo. Ginagawa pa: nasa team pa. Pindutin ang isa para iyon lang ang makita sa ibaba.</p>
+      <div class="mk-filter" role="group" aria-label="Piliin ang status ng post" data-draw="status-filter" data-source="pending_posts waiting decisions"></div>
+    </section>
+    <section class="mk-card">
       <h2 class="mk-h">Approved na posts</h2>
       <p class="mk-src">Mga post na may yes mo na para i-post, kasama ang final na picture o video. Pindutin ang play para mapanood ulit.</p>
       <p class="mk-src" id="finals-empty" hidden>Wala pang post na may yes mo para i-post.</p>
-      <div class="mk-finals" data-draw="finals" data-source="pending_posts"></div>
+      <div class="mk-finals" data-draw="finals" data-source="pending_posts waiting decisions"></div>
     </section>
     <section class="mk-card">
       <h2 class="mk-h">Nasa Buffer ngayon</h2>
@@ -456,7 +528,8 @@
     <section class="mk-card">
       <h2 class="mk-h">Pending posts at itsura nila</h2>
       <p class="mk-src">Mga post na ginagawa pa at wala pang yes mo para i-post. Ang Approve ay yes sa laman; ang araw at oras ng post ay may sariling yes pa rin.</p>
-      <div class="mk-posts" data-draw="posts" data-source="pending_posts decisions"></div>
+      <p class="mk-src" id="posts-empty" hidden>Walang post na ganito ang status dito.</p>
+      <div class="mk-posts" data-draw="posts" data-source="pending_posts waiting decisions"></div>
     </section>
   </section>
 
@@ -703,7 +776,8 @@ window.startDashboard = (sb, DATA, KEY) => {
   const toneOf = (decided) => (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-bad' : 'mk-warn');
   // The text of an agent's report and the day it was written.
   const reportNodes = (rep) => [el('p', 'mk-bubble', rep ? rep.report : 'Wala pa siyang report.'), el('span', 'mk-meta', rep ? 'Report niya noong ' + showDay(rep.as_of) + '; ina-update ito ng team, hindi live' : '')];
-  let kindPick = 'Lahat';   // which kind of item the For approval tab lists
+  let kindPick = 'Lahat';   // what the listed items of the For approval tab have to look at or listen to
+  let statusPick = '';      // and, on the Posts tab, only the posts with this status
   let whoPick = '';         // and, when set, only the items of this agent
 
   // What Buffer answers is a list of metrics; this makes one row per metric.
@@ -997,85 +1071,193 @@ window.startDashboard = (sb, DATA, KEY) => {
     const post = got && got.data ? got.data.find((x) => x.id === threadOf(id)) : null;
     return post && post.story ? post.story : null;
   };
-  const storyBox = (story) => {
+  // A picture kept inside the data. A tap opens it big over the page; a tap anywhere, or Esc, closes it.
+  const isPic = (src) => /^(\/_blob\/|data:image\/)/.test(String(src || ''));
+  let zoomBox = null;
+  const showPic = (src, alt) => {
+    if (!zoomBox) {
+      zoomBox = el('dialog', 'mk-zoom');
+      const close = el('button', 'mk-btn mk-zoom-close', 'Isara');
+      close.type = 'button';
+      zoomBox.append(el('img'), close);
+      zoomBox.addEventListener('click', () => { if (zoomBox.close) zoomBox.close(); else zoomBox.removeAttribute('open'); });
+      document.body.append(zoomBox);   // outside the page's own box, so it covers the whole screen
+    }
+    const img = zoomBox.querySelector('img');
+    img.src = src;
+    img.alt = alt || '';
+    if (zoomBox.showModal) zoomBox.showModal(); else zoomBox.setAttribute('open', '');
+  };
+  const picButton = (src, alt, cls) => {
+    const b = el('button', 'mk-pic-btn' + (cls ? ' ' + cls : ''));
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Palakihin ang picture. ' + (alt || ''));
+    const img = el('img');
+    img.src = src;
+    img.alt = '';
+    img.loading = 'lazy';
+    b.append(img);
+    b.addEventListener('click', () => showPic(src, alt));
+    return b;
+  };
+  // One thing plays at a time: starting a reel, a clip or a voice-over stops the one that was playing.
+  document.addEventListener('play', (ev) => { document.querySelectorAll('video, audio').forEach((m) => { if (m !== ev.target) m.pause(); }); }, true);
+  const historyOpen = new Set();   // storylines whose list of changes the owner opened, kept across redraws
+  const storyBox = (story, key) => {
     const box = el('section', 'mk-story');
     box.append(el('span', 'mk-story-head', 'Buong storyline ng reel'));
     if (story.line) box.append(el('p', 'mk-story-line', story.line));
     const list = el('ol', 'mk-story-shots');
     (story.shots || []).forEach((s) => {
-      const shot = el('li', 'mk-shot');
+      const shot = el('li', 'mk-shot' + (isPic(s.pic) ? ' mk-shot-has-pic' : ''));
+      const body = el('div', 'mk-shot-body');
       const parts = el('dl');
       [['Makikita', s.see], ['Text sa screen', s.text], ['Voice-over', s.vo]].forEach(([name, value]) => {
         if (value) parts.append(el('dt', '', name), el('dd', '', value));
       });
-      shot.append(el('span', 'mk-shot-when', 'Shot ' + s.n + ', ' + s.sec + ' seconds'), parts);
+      body.append(el('span', 'mk-shot-when', 'Shot ' + s.n + ', ' + s.sec + ' seconds'), parts);
+      // A still of the shot, when the data has one (the "pic" of the shot): a tap opens it big.
+      if (isPic(s.pic)) shot.append(picButton(s.pic, 'Shot ' + s.n + (s.see ? ': ' + s.see : ''), 'mk-shot-pic'));
+      shot.append(body);
       list.append(shot);
     });
     box.append(list);
     if (story.note) box.append(el('p', 'mk-story-note', story.note));
+    // What was changed along the way and when ("history" in the data): not part of the storyline itself, so it is folded.
+    if (story.history) {
+      const fold = el('details', 'mk-story-more');
+      fold.open = historyOpen.has(key);
+      fold.addEventListener('toggle', () => { if (fold.open) historyOpen.add(key); else historyOpen.delete(key); });
+      fold.append(el('summary', '', 'Mga pagbabago sa reel na ito'), el('p', 'mk-story-note', story.history));
+      box.append(fold);
+    }
     return box;
   };
-  // A clip an item asks about: plays on the item itself. The file is locked like the data and is opened only on Play.
+  // The reel or clip an item asks about: a still of it shows right away, with a play button on it. The file is locked like the
+  // data and is opened only on Play, so nothing big is downloaded on a phone until the owner asks for it.
   // The same item can be on the page in more than one list (Overview, For approval, Team), so each list keeps its own player.
+  const postOf = (id) => { const got = dash.data('pending_posts'); return got && got.data ? got.data.find((x) => x.id === threadOf(id)) : null; };
+  const stillOf = (w) => {
+    if (isPic(w.poster)) return w.poster;
+    const story = storyOf(w.id);
+    const shots = story && story.shots ? story.shots.filter((x) => isPic(x.pic)) : [];
+    const pick = shots.find((x) => x.n === w.poster_shot) || shots[0];
+    if (pick) return pick.pic;
+    const post = postOf(w.id);
+    return post && isPic(post.image) ? post.image : '';
+  };
   const clipPlayers = new Map();          // an opened clip is kept, so a redraw of the page does not stop it
   const itemClip = (w, list) => {
     if (!w.video || !dash.media) return null;
     const key = list + '|' + w.id;
-    const box = el('figure', 'mk-item-pic mk-item-clip');
+    const word = w.silent ? 'clip' : 'reel';   // a clip of one shot has no sound and repeats; a reel plays once, with its sound
+    const wrap = el('div', 'mk-vis-part');
+    const box = el('figure', 'mk-frame');
     box.dataset.clip = key;
-    const noteOf = () => (w.video_note ? [el('span', 'mk-meta', w.video_note)] : []);
-    if (clipPlayers.has(key)) { box.append(clipPlayers.get(key), ...noteOf()); return box; }
-    const play = el('button', 'mk-btn', 'I-play ang clip');
+    wrap.append(box);
+    if (w.video_note) wrap.append(el('span', 'mk-meta', w.video_note));
+    if (clipPlayers.has(key)) { box.append(clipPlayers.get(key)); return wrap; }
+    const still = stillOf(w);
+    if (still) { const img = el('img'); img.src = still; img.alt = 'Isang frame ng ' + word + ': ' + w.title; box.append(img); }
+    const play = el('button', 'mk-btn mk-play', 'I-play ang ' + word);
     play.type = 'button';
-    const err = el('p', 'mk-err', 'Hindi na-load ang clip. Subukan ulit.');
+    const err = el('p', 'mk-err mk-play-err', 'Hindi na-load ang ' + word + '. Subukan ulit.');
     err.hidden = true;
     play.addEventListener('click', async () => {
       play.disabled = true;
-      play.textContent = 'Nilo-load ang clip…';
+      play.textContent = 'Nilo-load ang ' + word + '…';
       err.hidden = true;
       try {
         const video = el('video');
         video.controls = true;
         video.playsInline = true;
-        video.loop = true;
-        video.muted = true;
-        video.setAttribute('aria-label', 'Clip: ' + w.title);
+        video.loop = !!w.silent;
+        video.muted = !!w.silent;
+        if (still) video.poster = still;
+        video.setAttribute('aria-label', cap(word) + ': ' + w.title);
         video.src = await dash.media(w.video, 'video/mp4');
         clipPlayers.set(key, video);
         // The page may have been drawn again while the file was loading: put the clip in the box that is on the page now.
-        const now = [...document.querySelectorAll('.mk-item-clip')].find((n) => n.dataset.clip === key) || box;
-        now.replaceChildren(video, ...noteOf());
+        const now = [...document.querySelectorAll('.mk-frame')].find((n) => n.dataset.clip === key) || box;
+        now.replaceChildren(video);
         video.play().catch(() => {});
-      } catch (e) { play.disabled = false; play.textContent = 'I-play ang clip'; err.hidden = false; }
+      } catch (e) { play.disabled = false; play.textContent = 'I-play ang ' + word; err.hidden = false; }
     });
-    box.append(play, err, ...noteOf());
-    return box;
+    box.append(play, err);
+    return wrap;
   };
 
-  // The picture an item asks about: shown whole, not cropped, right on the item.
-  const bigPics = new Set();
-  const itemPicture = (w) => {
-    if (!w.picture) return null;
-    const got = dash.data('pending_posts');
-    const post = got && got.data ? got.data.find((x) => x.id === threadOf(w.id)) : null;
-    // An item may carry its own picture (w.image); without one it shows the picture of its post.
-    const src = String(w.image || (post ? post.image : '') || '');
-    const note = w.image ? (w.image_note || '') : (post ? post.image_note || '' : '');
-    if (!/^(\/_blob\/|data:image\/)/.test(src)) return null;
-    const box = el('figure', 'mk-item-pic');
-    const img = el('img');
-    img.src = src;
-    img.alt = note || w.title;
-    const size = el('button', 'mk-more', '');
-    size.type = 'button';
-    const show = () => { const on = bigPics.has(w.id); img.classList.toggle('mk-open', on); size.textContent = on ? 'Paliitin ang picture' : 'Palakihin ang picture'; };
-    const flip = () => { if (bigPics.has(w.id)) bigPics.delete(w.id); else bigPics.add(w.id); show(); };
-    img.addEventListener('click', flip);
-    size.addEventListener('click', flip);
-    show();
-    box.append(img, size);
-    if (note) box.append(el('span', 'mk-meta', note));
+  // The voice-over an item asks about: the words, and a player to hear the take. In the data it is the item's "audio" list:
+  // {title, line (the words, word for word), file (locked, in media/), note}.
+  const audioPlayers = new Map();
+  const itemAudio = (w, list) => (dash.media && Array.isArray(w.audio) ? w.audio : []).map((a, i) => {
+    const key = list + '|' + w.id + '|' + i;
+    const box = el('div', 'mk-audio');
+    const slot = el('div', 'mk-vis-part');
+    slot.style.width = '100%';
+    slot.dataset.audio = key;
+    box.append(el('span', 'mk-audio-title', a.title || 'Voice-over'));
+    if (a.line) box.append(el('p', 'mk-audio-line', '"' + a.line + '"'));
+    box.append(slot);
+    if (a.note) box.append(el('span', 'mk-meta', a.note));
+    if (audioPlayers.has(key)) { slot.append(audioPlayers.get(key)); return box; }
+    const play = el('button', 'mk-btn', 'Pakinggan');
+    play.type = 'button';
+    const err = el('p', 'mk-err', 'Hindi na-load ang audio. Subukan ulit.');
+    err.hidden = true;
+    play.addEventListener('click', async () => {
+      play.disabled = true;
+      play.textContent = 'Nilo-load ang audio…';
+      err.hidden = true;
+      try {
+        const audio = el('audio');
+        audio.controls = true;
+        audio.setAttribute('aria-label', (a.title || 'Voice-over') + (a.line ? ': ' + a.line : ''));
+        audio.src = await dash.media(a.file, a.type || 'audio/mpeg');
+        audioPlayers.set(key, audio);
+        const now = [...document.querySelectorAll('.mk-audio [data-audio]')].find((n) => n.dataset.audio === key) || slot;
+        now.replaceChildren(audio);
+        audio.play().catch(() => {});
+      } catch (e) { play.disabled = false; play.textContent = 'Pakinggan'; err.hidden = false; }
+    });
+    slot.append(play, err);
     return box;
+  });
+
+  // The pictures an item asks about, shown whole, not cropped: its own "images" list ({src, note}), and, when it says
+  // "picture", its own picture (w.image) or the picture of its post. A tap opens one big.
+  const picturesOf = (w) => {
+    const list = (Array.isArray(w.images) ? w.images : []).filter((x) => x && isPic(x.src)).map((x) => ({src: x.src, note: x.note || ''}));
+    if (w.picture) {
+      const post = postOf(w.id);
+      const src = String(w.image || (post ? post.image : '') || '');
+      const note = w.image ? (w.image_note || '') : (post ? post.image_note || '' : '');
+      if (isPic(src)) list.unshift({src, note});
+    }
+    return list;
+  };
+  const itemPictures = (w) => {
+    const pics = picturesOf(w);
+    if (!pics.length) return null;
+    const figs = pics.map((p, i) => {
+      const fig = el('figure', 'mk-item-pic');
+      fig.append(picButton(p.src, p.note || w.title + (pics.length > 1 ? ', picture ' + (i + 1) : '')));
+      if (p.note) fig.append(el('span', 'mk-meta', p.note));
+      return fig;
+    });
+    if (figs.length === 1) return figs[0];
+    const strip = el('div', 'mk-pics');
+    strip.append(...figs);
+    return strip;
+  };
+  // What an item has to look at or listen to, in the owner's words. One item can have more than one.
+  const TEXT_ONLY = 'Text pa lang';
+  const showsOf = (w) => {
+    const out = [];
+    if (w.video) out.push('Reel o scene');
+    if (Array.isArray(w.audio) && w.audio.length) out.push('Voice-over');
+    if (picturesOf(w).length) out.push('Poster o picture');
+    return out.length ? out : [TEXT_ONLY];
   };
   const storyOpen = new Set();   // post cards whose storyline the owner opened, kept across redraws
   const sayDecided = (a, decided) => (decided === 'approve' ? 'Approved mo, ' + showStamp(a.at) : decided === 'reject' ? 'Rejected mo, ' + showStamp(a.at) : 'wala ka pang sagot');
@@ -1089,23 +1271,32 @@ window.startDashboard = (sb, DATA, KEY) => {
       const a = answers.get(w.id);
       const decided = decidedOf(a);
       const item = el('article', 'mk-item' + (decided ? ' mk-item-' + decided : ''));
-      const left = el('div');
+      const left = el('div', 'mk-item-head');
       const meta = el('div', 'mk-item-meta');
-      meta.append(el('span', 'mk-chip', w.kind), el('span', 'mk-meta', 'Mula kay ' + w.by), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))));
+      if (w.kind && w.kind !== 'Draft') meta.append(el('span', 'mk-chip', w.kind));
+      meta.append(...showsOf(w).map((t) => el('span', 'mk-chip' + (t === TEXT_ONLY ? ' mk-chip-plain' : ''), t)));
+      meta.append(el('span', 'mk-meta', 'Mula kay ' + w.by), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))));
       left.append(el('h3', 'mk-item-title', w.title), meta);
       const more = el('details');
       more.dataset.id = w.id;
       more.open = open.has(w.id);
       more.append(el('summary', '', w.draft ? 'Detalye at buong draft' : 'Detalye'), el('p', 'mk-detail', w.detail));
       if (w.draft) more.append(el('pre', 'mk-draft', w.draft));
-      item.append(left, buttons(w.id, w.title, decided));
-      const clip = itemClip(w, box.dataset.draw || '');
-      if (clip) item.append(clip);
-      const pic = itemPicture(w);
-      if (pic) item.append(pic);
+      // What to look at or listen to comes first, then the storyline; Approve and Reject come after them.
+      const list = box.dataset.draw || '';
+      const show = el('div', 'mk-show');
+      const vis = el('div', 'mk-vis');
+      const clip = itemClip(w, list);
+      if (clip) vis.append(clip);
+      vis.append(...itemAudio(w, list));
+      const pics = itemPictures(w);
+      if (pics) vis.append(pics);
       const story = storyOf(w.id);
-      if (story) item.append(storyBox(story));
-      item.append(more, replyBox(w.id, w.title, notes.get(threadOf(w.id))));
+      if (vis.childNodes.length) show.append(vis);
+      else show.append(el('p', 'mk-meta', 'Text pa lang ang item na ito: wala pang picture, video, o audio.'));
+      if (story) show.append(storyBox(story, list + '|' + w.id));
+      if (vis.childNodes.length && story) show.classList.add('mk-show-two');
+      item.append(left, show, more, buttons(w.id, w.title, decided), replyBox(w.id, w.title, notes.get(threadOf(w.id))));
       return item;
     });
     keepCursor(box, () => box.replaceChildren(...(items.length ? items : [el('p', 'mk-src', emptyText)])));
@@ -1115,7 +1306,7 @@ window.startDashboard = (sb, DATA, KEY) => {
     const s = stateOf(box, ['waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'listahan ng items');
     const all = dash.data('waiting').data;
-    drawItems(box, all.filter((w) => (kindPick === 'Lahat' || w.kind === kindPick) && (!whoPick || String(w.by).includes(whoPick))), 'Walang item na ganito ngayon.');
+    drawItems(box, all.filter((w) => (kindPick === 'Lahat' || showsOf(w).includes(kindPick)) && (!whoPick || String(w.by).includes(whoPick))), 'Walang item na ganito ngayon.');
   });
 
   // --- Virtual office ---
@@ -1386,6 +1577,50 @@ window.startDashboard = (sb, DATA, KEY) => {
     }
     return null;
   };
+  // --- Where a post stands ---
+  // "Posted na" is said only when Buffer shows the post went out (the post's "posted" day in the data, with "posted_note").
+  // "For posting na" means the owner's yes to post it is in (its "approved" day); "scheduled" is its day and time, when it has one.
+  // Without those two, the post is either waiting for an answer from the owner or still with the team.
+  const STATUSES = [['posted', 'Posted na'], ['ready', 'For posting na'], ['ask', 'For approval mo'], ['work', 'Ginagawa pa']];
+  const statusOf = (p, answers) => {
+    if (p.posted) return 'posted';
+    if (p.approved) return 'ready';
+    const asks = dash.data('waiting').data.some((w) => (w.post || w.id) === p.id && !decidedOf(answers.get(w.id)));
+    return asks ? 'ask' : 'work';
+  };
+  const statusLine = (p, key) => {
+    const line = el('div', 'mk-status-line');
+    line.append(el('span', 'mk-status mk-status-' + key, STATUSES.find((x) => x[0] === key)[1]));
+    const more = key === 'posted' ? (p.posted_note || 'Lumabas noong ' + showDay(p.posted))
+      : key === 'ready' ? (p.scheduled ? 'Naka-schedule: ' + whenFmt(new Date(p.scheduled)) : 'Wala pang araw at oras ng post; may sarili pa itong yes')
+      : '';
+    if (more) line.append(el('span', 'mk-meta', more));
+    return line;
+  };
+  const showsStatus = (p, answers) => !statusPick || statusOf(p, answers) === statusPick;
+  dash.draw('status-filter', (box) => {
+    const s = stateOf(box, ['pending_posts', 'waiting', 'decisions']);
+    if (s !== 'ok') { box.replaceChildren(); return; }
+    const answers = answersMap();
+    const rows = dash.data('pending_posts').data;
+    const again = () => { dash.draw('status-filter'); dash.draw('finals'); dash.draw('posts'); };
+    const chip = (key, label, n) => {
+      const b = el('button', 'mk-chip-btn', label + ' (' + n + ')');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', key === statusPick ? 'true' : 'false');
+      b.addEventListener('click', () => { statusPick = key; again(); });
+      return b;
+    };
+    box.replaceChildren(chip('', 'Lahat', rows.length), ...STATUSES.map(([key, label]) => chip(key, label, rows.filter((p) => statusOf(p, answers) === key).length)));
+  });
+  dash.draw('status-note', (node) => {
+    const s = stateOf(node, ['pending_posts', 'waiting', 'decisions']);
+    if (s !== 'ok') { node.textContent = '—'; return; }
+    const answers = answersMap();
+    const count = (key) => dash.data('pending_posts').data.filter((p) => statusOf(p, answers) === key).length;
+    node.textContent = count('posted') + ' ang posted na, ' + count('ready') + ' ang for posting na';
+  });
+
   // --- Approved posts: the final picture or video, to look at again ---
   const isFinal = (p) => !!p.approved;   // the day the owner said the post may go out
   const players = new Map();             // a video that was opened is kept, so a redraw of the page does not stop it
@@ -1421,18 +1656,19 @@ window.startDashboard = (sb, DATA, KEY) => {
     return box;
   };
   dash.draw('finals', (box) => {
-    const s = stateOf(box, ['pending_posts']);
+    const s = stateOf(box, ['pending_posts', 'waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'approved na posts');
     const notes = notesMap();
-    const rows = dash.data('pending_posts').data.filter(isFinal).sort((a, b) => a.n - b.n);
-    document.querySelectorAll('#finals-empty').forEach((n) => { n.hidden = rows.length > 0; });
+    const answers = answersMap();
+    const rows = dash.data('pending_posts').data.filter(isFinal).filter((p) => showsStatus(p, answers)).sort((a, b) => a.n - b.n);
+    document.querySelectorAll('#finals-empty').forEach((n) => { n.hidden = rows.length > 0; n.textContent = statusPick ? 'Walang post na ganito ang status dito.' : 'Wala pang post na may yes mo para i-post.'; });
     keepCursor(box, () => box.replaceChildren(...rows.map((p) => {
       const card = el('article', 'mk-final');
       const media = mediaOf(p);
       const info = el('div', 'mk-final-info');
       const tags = el('div', 'mk-post-tags');
       tags.append(el('span', 'mk-chip mk-chip-date', showDay(p.date, shortDay)), el('span', 'mk-chip', p.format));
-      info.append(tags, el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', p.platforms), el('span', 'mk-meta mk-ok', 'Approved mo para i-post, ' + showDay(p.approved)), el('span', 'mk-post-stage', p.stage));
+      info.append(tags, el('h3', 'mk-post-title', p.title), statusLine(p, statusOf(p, answers)), el('span', 'mk-meta', p.platforms), el('span', 'mk-meta mk-ok', 'Approved mo para i-post, ' + showDay(p.approved)), el('span', 'mk-post-stage', p.stage));
       if (p.video_note) info.append(el('span', 'mk-meta', p.video_note));
       const text = el('p', 'mk-post-cap', p.caption);
       const more = el('button', 'mk-more', 'Buong caption');
@@ -1446,11 +1682,12 @@ window.startDashboard = (sb, DATA, KEY) => {
   });
 
   dash.draw('posts', (box) => {
-    const s = stateOf(box, ['pending_posts', 'decisions']);
+    const s = stateOf(box, ['pending_posts', 'waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'pending posts');
     const answers = answersMap();
     const notes = notesMap();
-    const rows = dash.data('pending_posts').data.filter((p) => !isFinal(p)).sort((a, b) => a.n - b.n);
+    const rows = dash.data('pending_posts').data.filter((p) => !isFinal(p)).filter((p) => showsStatus(p, answers)).sort((a, b) => a.n - b.n);
+    document.querySelectorAll('#posts-empty').forEach((n) => { n.hidden = rows.length > 0; });
     keepCursor(box, () => box.replaceChildren(...rows.map((p) => {
       const a = answers.get(p.id);
       const decided = decidedOf(a);
@@ -1458,7 +1695,7 @@ window.startDashboard = (sb, DATA, KEY) => {
       const head = el('div', 'mk-post-head');
       const tags = el('div', 'mk-post-tags');
       tags.append(el('span', 'mk-chip mk-chip-date', showDay(p.date, shortDay)), el('span', 'mk-chip', p.format));
-      head.append(tags, el('h3', 'mk-post-title', p.title), el('span', 'mk-meta', p.platforms));
+      head.append(tags, el('h3', 'mk-post-title', p.title), statusLine(p, statusOf(p, answers)), el('span', 'mk-meta', p.platforms));
       card.append(head);
       const pic = pictureOf(p);
       if (pic) card.append(pic);
@@ -1473,7 +1710,7 @@ window.startDashboard = (sb, DATA, KEY) => {
         const fold = el('details', 'mk-story-fold');
         fold.open = storyOpen.has(p.id);
         fold.addEventListener('toggle', () => { if (fold.open) storyOpen.add(p.id); else storyOpen.delete(p.id); });
-        fold.append(el('summary', '', 'Buong storyline'), storyBox(p.story));
+        fold.append(el('summary', '', 'Buong storyline'), storyBox(p.story, 'post|' + p.id));
         body.append(fold);
       }
       body.append(el('span', 'mk-post-stage', p.stage), el('span', 'mk-meta ' + toneOf(decided), cap(sayDecided(a, decided))), buttons(p.id, p.title, decided), replyBox(p.id, p.title, notes.get(p.id)));
@@ -1571,7 +1808,7 @@ window.startDashboard = (sb, DATA, KEY) => {
       const tr = el('tr');
       tr.dataset.key = r.id;
       const st = el('td');
-      st.append(el('span', 'mk-pill ' + (r.status === 'scheduled' ? 'mk-ok' : 'mk-warn'), STATUS[r.status] || r.status));
+      st.append(el('span', 'mk-pill ' + (r.status === 'scheduled' || r.status === 'sent' ? 'mk-ok' : 'mk-warn'), STATUS[r.status] || r.status));
       tr.append(el('td', '', chan(r.channel)), st, el('td', '', r.dueAt ? showStamp(r.dueAt) : 'Walang schedule'), el('td', 'mk-cell-text', r.text));
       return tr;
     }));
@@ -1659,9 +1896,11 @@ window.startDashboard = (sb, DATA, KEY) => {
     if (s !== 'ok') { box.replaceChildren(); return; }
     const all = dash.data('waiting').data.filter((w) => !whoPick || String(w.by).includes(whoPick));
     const again = () => { dash.draw('kind-filter'); dash.draw('waiting-list'); };
-    const kinds = ['Lahat', ...new Set(all.map((w) => w.kind))];
+    const has = new Set(all.flatMap(showsOf));
+    const kinds = ['Lahat', ...['Reel o scene', 'Voice-over', 'Poster o picture', TEXT_ONLY].filter((k) => has.has(k))];
+    if (!kinds.includes(kindPick)) kindPick = 'Lahat';
     box.replaceChildren(...kinds.map((k) => {
-      const b = el('button', 'mk-chip-btn', k + ' (' + (k === 'Lahat' ? all.length : all.filter((w) => w.kind === k).length) + ')');
+      const b = el('button', 'mk-chip-btn', k + ' (' + (k === 'Lahat' ? all.length : all.filter((w) => showsOf(w).includes(k)).length) + ')');
       b.type = 'button';
       b.setAttribute('aria-pressed', k === kindPick ? 'true' : 'false');
       b.addEventListener('click', () => { kindPick = k; again(); });
