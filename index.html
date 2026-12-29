@@ -196,7 +196,7 @@
   .mk-table .mk-num { text-align: right; padding-right: 0; padding-left: 14px; }
   .mk-table .mk-cell-text { min-width: 13em; }
 
-  /* For approval: items with Approve and Reject. The bar on the left shows the answer: amber none yet, green approved, red rejected. */
+  /* For approval: items with Approve and Reject. The bar on the left shows the answer: amber none yet, green approved, blue rejected (the team is fixing it; it comes back here). */
   .mk-split-row { display: flex; flex-direction: column; gap: 6px; }
   .mk-split { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--color-border-line); }
   .mk-split span { display: block; height: 100%; }
@@ -214,7 +214,11 @@
   .mk-item:first-child { border-top: 0; }
   .mk-item::before { content: ""; position: absolute; left: 0; top: 16px; bottom: 16px; width: 4px; border-radius: 4px; background: var(--color-warn); }
   .mk-item-approve::before { background: var(--color-ok); }
-  .mk-item-reject::before { background: var(--color-bad); }
+  .mk-item-reject::before { background: var(--mk-blue); }
+  .mk-prog { color: var(--mk-ink); }
+  .mk-back { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 10px 14px; border-radius: 10px; background: var(--mk-tint); font-size: 14px; }
+  .mk-item > .mk-back { grid-column: 1 / -1; }
+  .mk-back .mk-actions { justify-content: flex-start; }
   .mk-item-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
   .mk-item-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; }
   .mk-item details { grid-column: 1 / -1; }
@@ -531,16 +535,16 @@
   <section class="mk-panel" id="tab-approval" role="tabpanel" aria-labelledby="t-approval" hidden>
     <header class="mk-head">
       <h1 class="mk-title">For approval</h1>
-      <p class="mk-lede">Nasa bawat item ang mismong titingnan o pakikinggan mo: reel o scene, voice-over, poster o picture. Ang Approve ay yes sa laman lang ng item. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin. May reply box ang bawat item para sa comment mo.</p>
+      <p class="mk-lede">Nasa bawat item ang mismong titingnan o pakikinggan mo: reel o scene, voice-over, poster o picture. Ang Approve ay yes sa laman lang ng item. Ang araw at oras ng post, at ang pera ng ad, ay may sariling yes pa rin. Ang Reject ay hindi pagtanggal: in progress pa ang post, aayusin ng team, at babalik dito. May reply box ang bawat item para sa comment mo.</p>
     </header>
     <section class="mk-card">
       <div class="mk-split-row">
-        <div class="mk-split" role="img" aria-label="Ilan ang approved, rejected at wala pang sagot" data-draw="split" data-source="summary"></div>
-        <p class="mk-meta"><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> ang wala pang sagot, <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo, <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang rejected mo.</p>
+        <div class="mk-split" role="img" aria-label="Ilan ang wala pang sagot, approved, at in progress" data-draw="split" data-source="summary"></div>
+        <p class="mk-meta"><b data-draw="n-waiting" data-source="summary" data-field="waiting" data-row="0">—</b> ang wala pang sagot, <b data-draw="n-approved" data-source="summary" data-field="approved" data-row="0">—</b> ang approved mo, <b data-draw="n-rejected" data-source="summary" data-field="rejected" data-row="0">—</b> ang ni-reject mo at inaayos pa.</p>
       </div>
-      <div class="mk-filter" role="group" aria-label="Piliin kung ano ang titingnan o pakikinggan" data-draw="kind-filter" data-source="waiting pending_posts"></div>
+      <div class="mk-filter" role="group" aria-label="Piliin kung ano ang titingnan o pakikinggan" data-draw="kind-filter" data-source="waiting pending_posts decisions"></div>
       <p class="mk-err" id="unsaved" hidden>Hindi na-save ang sagot mo. Subukan ulit.</p>
-      <div class="mk-items" data-draw="waiting-list" data-source="waiting decisions"></div>
+      <div class="mk-items" data-draw="waiting-list" data-source="waiting decisions pending_posts"></div>
     </section>
   </section>
 
@@ -941,9 +945,9 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     if (!dataDate || !d || d <= dataDate) { dataDate = Math.max(dataDate, d || 0); return; }
     const got = await again();
     dataDate = d;
-    const before = new Set((store.get('waiting') || []).map((w) => w.id));
+    const before = new Map((store.get('waiting') || []).map((w) => [w.id, w.renewed || '']));
     Object.entries(got.data).forEach(([k, v]) => store.set(k, v.rows || []));
-    const added = (store.get('waiting') || []).filter((w) => !before.has(w.id));
+    const added = (store.get('waiting') || []).filter((w) => !before.has(w.id) || (w.renewed || '') !== before.get(w.id));   // a new item, or a new version of one he rejected
     want.all = true;
     flush();
     if (added.length) tell(added.length > 1 ? 'May ' + added.length + ' bagong item sa For approval.' : 'Bago sa For approval: ' + added[0].title, () => { flush(true); openTab('approval', () => window.scrollTo(0, 0)); });
@@ -973,7 +977,23 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
   const CHANNELS = {facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok'};
   const chan = (c) => CHANNELS[String(c).toLowerCase()] || c;
   const STATUS = {scheduled: 'Naka-schedule', draft: 'Draft', sent: 'Lumabas na'};
-  const toneOf = (decided) => (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-bad' : 'mk-warn');
+  // The owner's rule (2026-12-29): a rejected item is still in progress. The team fixes it and puts it back in For approval;
+  // only the owner drops a post, by deleting it. "renewed" on an item or a post is the moment its new version was put up:
+  // an older answer no longer counts, so it waits for his yes again.
+  const decisionOf = (d) => (d && (d.decision === 'approve' || d.decision === 'reject') ? d.decision : '');
+  const freshAnswers = (decisions, waiting, posts) => {
+    const renewed = new Map([...(posts || []), ...(waiting || [])].filter((x) => x.renewed).map((x) => [x.id, new Date(x.renewed).getTime()]));
+    return new Map((decisions || []).filter((d) => !(renewed.get(d.id) > new Date(d.at).getTime())).map((d) => [d.id, d]));
+  };
+  // Everything in the For approval list: the items the team put up, and any post he rejected that has no item there yet.
+  const approvalRows = (waiting, posts, answers) => {
+    const items = waiting || [];
+    const has = new Set(items.map((w) => w.post || w.id).concat(items.map((w) => w.id)));
+    const back = (posts || []).filter((p) => !p.approved && !p.posted && !has.has(p.id) && decisionOf(answers.get(p.id)) === 'reject')
+      .map((p) => ({id: p.id, title: p.title, kind: 'Draft', by: 'team', post: p.id, detail: p.stage, texts: p.caption ? [{title: 'Caption', text: p.caption}] : []}));
+    return [...items, ...back];
+  };
+  const toneOf = (decided) => (decided === 'approve' ? 'mk-ok' : decided === 'reject' ? 'mk-prog' : 'mk-warn');
   // The text of an agent's report and the day it was written.
   const reportNodes = (rep) => [el('p', 'mk-bubble', rep ? rep.report : 'Wala pa siyang report.'), el('span', 'mk-meta', rep ? 'Report niya noong ' + showDay(rep.as_of) + '; ina-update ito ng team, hindi live' : '')];
   let kindPick = 'Lahat';   // what the listed items of the For approval tab have to look at or listen to
@@ -1021,10 +1041,11 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
   dash.calc('summary', {
     title: 'Bilang ng items at agents',
     description: 'Ilang item ang wala pang sagot, ilan ang approved at rejected, at ilang agents ang built.',
-    inputs: ['waiting', 'decisions', 'team'],
-    fn: (waiting, decisions, team) => {
-      const ids = new Set((waiting || []).map((w) => w.id));
-      const mine = (decisions || []).filter((d) => ids.has(d.id));
+    inputs: ['waiting', 'decisions', 'team', 'pending_posts'],
+    fn: (waiting, decisions, team, posts) => {
+      const live = freshAnswers(decisions, waiting, posts);
+      const ids = new Set(approvalRows(waiting, posts, live).map((w) => w.id));
+      const mine = [...live.values()].filter((d) => ids.has(d.id));
       const approved = mine.filter((d) => d.decision === 'approve').length;
       const rejected = mine.filter((d) => d.decision === 'reject').length;
       return [{waiting: ids.size - approved - rejected, approved, rejected, answered: approved + rejected, built: (team || []).filter((t) => t.status === 'Built').length, total: (team || []).length}];
@@ -1182,11 +1203,12 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     const r = s === 'ok' && dash.data('summary').data ? dash.data('summary').data[0] : null;
     const total = r ? r.approved + r.rejected + r.waiting : 0;
     const part = (n, color) => { const p = el('span'); p.style.width = (total ? 100 * n / total : 0) + '%'; p.style.background = color; return p; };
-    bar.replaceChildren(...(r ? [part(r.approved, 'var(--color-ok)'), part(r.rejected, 'var(--color-bad)'), part(r.waiting, 'var(--color-warn)')] : []));
+    bar.replaceChildren(...(r ? [part(r.approved, 'var(--color-ok)'), part(r.rejected, 'var(--mk-blue)'), part(r.waiting, 'var(--color-warn)')] : []));
   });
 
-  const answersMap = () => new Map(dash.data('decisions').data.map((d) => [d.id, d]));
-  const decidedOf = (a) => (a && (a.decision === 'approve' || a.decision === 'reject') ? a.decision : '');
+  const rowsOf = (name) => { const got = dash.data(name); return got && got.data ? got.data : []; };
+  const answersMap = () => freshAnswers(dash.data('decisions').data, rowsOf('waiting'), rowsOf('pending_posts'));
+  const decidedOf = decisionOf;
   const buttons = (id, title, decided) => {
     const actions = el('div', 'mk-actions');
     const mk = (label, cls, value) => {
@@ -1197,8 +1219,29 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     };
     if (decided !== 'approve') actions.append(mk('Approve', 'mk-btn-yes', 'approve'));
     if (decided !== 'reject') actions.append(mk('Reject', 'mk-btn-no', 'reject'));
-    if (decided) actions.append(mk('Burahin', '', ''));
+    if (decided) actions.append(mk('Bawiin ang sagot', '', ''));
     return actions;
+  };
+  // Under a rejected item: what happens next, and the only way a post is dropped, which is the owner deleting it himself.
+  // Deleting sends the team a message; nothing on the page or in the files is removed by the button itself.
+  const DROP = 'Burahin ang post na ito.';
+  const backBox = (id, title, post, notes) => {
+    const box = el('div', 'mk-back');
+    const dropped = (notes || []).some((m) => m.text === DROP);
+    box.append(el('p', '', dropped ? 'Pinapabura mo ang post na ito. Aalisin ito ng team.' : 'Aayusin ito ng team at ibabalik dito para sa yes mo. Isulat sa reply kung ano ang babaguhin.'));
+    if (!post || dropped) return box;
+    const row = el('div', 'mk-actions');
+    const btn = (label, cls, act) => { const b = el('button', 'mk-btn ' + cls, label); b.type = 'button'; b.addEventListener('click', act); return b; };
+    const first = () => row.replaceChildren(btn('Burahin ang post', '', sure));
+    const sure = () => row.replaceChildren(
+      btn('Oo, burahin ang post', 'mk-btn-no', async () => {
+        row.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        if (!(await sendNote(id, title, DROP))) { first(); flag('unsaved', false); }
+      }),
+      btn('Huwag', '', first));
+    first();
+    box.append(row);
+    return box;
   };
   // A reply typed on one item is kept with the owner's messages; its text starts with the item's id and title.
   const noteText = (id, title, text) => '[item:' + id + '] ' + title + ' :: ' + text;
@@ -1474,8 +1517,9 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     return box;
   });
   const storyOpen = new Set();   // post cards whose storyline the owner opened, kept across redraws
-  const sayDecided = (a, decided) => (decided === 'approve' ? 'Approved mo, ' + showStamp(a.at) : decided === 'reject' ? 'Rejected mo, ' + showStamp(a.at) : 'wala ka pang sagot');
+  const sayDecided = (a, decided) => (decided === 'approve' ? 'Approved mo, ' + showStamp(a.at) : decided === 'reject' ? 'In progress: ni-reject mo, ' + showStamp(a.at) : 'wala ka pang sagot');
 
+  const livePost = (w) => { const id = w.post || w.id; const p = rowsOf('pending_posts').find((x) => x.id === id); return p && !p.approved && !p.posted ? p : null; };
   // One list of items with Approve / Reject, used for the whole list and for one agent.
   const drawItems = (box, rows, emptyText) => {
     const answers = answersMap();
@@ -1512,7 +1556,10 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
       else show.append(el('p', 'mk-meta', 'Text pa lang ang item na ito: wala pang picture, video, o audio.'));
       if (story) show.append(storyBox(story, list + '|' + w.id));
       if (vis.childNodes.length && story) show.classList.add('mk-show-two');
-      item.append(left, show, more, buttons(w.id, w.title, decided), replyBox(w.id, w.title, notes.get(threadOf(w.id))));
+      const said = notes.get(threadOf(w.id));
+      item.append(left, show, more, buttons(w.id, w.title, decided));
+      if (decided === 'reject') item.append(backBox(w.id, w.title, livePost(w), said));
+      item.append(replyBox(w.id, w.title, said));
       return item;
     });
     keepCursor(box, () => box.replaceChildren(...(items.length ? items : [el('p', 'mk-src', emptyText)])));
@@ -1521,7 +1568,10 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
   dash.draw('waiting-list', (box) => {
     const s = stateOf(box, ['waiting', 'decisions']);
     if (s !== 'ok') return notReady(box, s, 'listahan ng items');
-    const all = dash.data('waiting').data;
+    const answers = answersMap();
+    const turn = {'': 0, reject: 1, approve: 2};   // still to answer first, then what is being fixed, then what he approved
+    const rank = (w) => turn[decidedOf(answers.get(w.id))];
+    const all = approvalRows(dash.data('waiting').data, rowsOf('pending_posts'), answers).sort((a, b) => rank(a) - rank(b));
     drawItems(box, all.filter((w) => (kindPick === 'Lahat' || showsOf(w).includes(kindPick)) && (!whoPick || String(w.by).includes(whoPick))), 'Walang item na ganito ngayon.');
   });
 
@@ -1804,10 +1854,12 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
     const asks = dash.data('waiting').data.some((w) => (w.post || w.id) === p.id && !decidedOf(answers.get(w.id)));
     return asks ? 'ask' : 'work';
   };
-  const statusLine = (p, key) => {
+  const isRejected = (p, answers) => decidedOf(answers.get(p.id)) === 'reject' || dash.data('waiting').data.some((w) => w.post === p.id && decidedOf(answers.get(w.id)) === 'reject');
+  const statusLine = (p, key, rejected) => {
     const line = el('div', 'mk-status-line');
     line.append(el('span', 'mk-status mk-status-' + key, STATUSES.find((x) => x[0] === key)[1]));
     const more = key === 'posted' ? (p.posted_note || 'Lumabas noong ' + showDay(p.posted))
+      : key === 'work' && rejected ? 'Ni-reject mo; inaayos at ibabalik sa For approval'
       : key === 'ready' ? (p.scheduled ? 'Naka-schedule: ' + whenFmt(new Date(p.scheduled)) : 'Wala pang araw at oras ng post; may sarili pa itong yes')
       : '';
     if (more) line.append(el('span', 'mk-meta', more));
@@ -1911,7 +1963,7 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
       const head = el('div', 'mk-post-head');
       const tags = el('div', 'mk-post-tags');
       tags.append(el('span', 'mk-chip mk-chip-date', showDay(p.date, shortDay)), el('span', 'mk-chip', p.format));
-      head.append(tags, el('h3', 'mk-post-title', p.title), statusLine(p, statusOf(p, answers)), el('span', 'mk-meta', p.platforms));
+      head.append(tags, el('h3', 'mk-post-title', p.title), statusLine(p, statusOf(p, answers), isRejected(p, answers)), el('span', 'mk-meta', p.platforms));
       card.append(head);
       const pic = pictureOf(p);
       if (pic) card.append(pic);
@@ -2109,9 +2161,9 @@ window.startDashboard = (sb, DATA, KEY, {ring, again}) => {
 
   // --- For approval: the buttons that pick which kind of item to list ---
   dash.draw('kind-filter', (box) => {
-    const s = stateOf(box, ['waiting']);
+    const s = stateOf(box, ['waiting', 'decisions']);
     if (s !== 'ok') { box.replaceChildren(); return; }
-    const all = dash.data('waiting').data.filter((w) => !whoPick || String(w.by).includes(whoPick));
+    const all = approvalRows(dash.data('waiting').data, rowsOf('pending_posts'), answersMap()).filter((w) => !whoPick || String(w.by).includes(whoPick));
     const again = () => { dash.draw('kind-filter'); dash.draw('waiting-list'); };
     const has = new Set(all.flatMap(showsOf));
     const kinds = ['Lahat', ...['Reel o scene', 'Voice-over', 'Poster o picture', 'Caption o text', TEXT_ONLY].filter((k) => has.has(k))];
